@@ -2,6 +2,8 @@
 {{ $slug := .File.ContentBaseName }}
 {{ $bundles := dict "beat-the-baseline" "activity-feed.zip" "ship-the-fix" "billing-export.zip" "launch-a-program" "program-proposal.zip" "recover-a-program" "program-recovery.zip" }}
 {{ $minutes := int (index (split .Params.duration " ") 0) }}
+{{ $workedExampleStart := `<details class="worked-example">` }}
+{{ $taskParts := split .Content $workedExampleStart }}
 <main id="main" class="practice wrap" data-scenario="{{ $slug }}"{{ if site.Params.practiceBackend }} data-review-api="{{ "api/review" | relURL }}"{{ end }}>
   <a class="breadcrumb" href="{{ "" | relURL }}#{{ $slug }}">All scenarios</a>
   <div class="practice-heading">
@@ -22,8 +24,7 @@
         {{ with .Params.baseline }}<p><strong>Reference</strong><br>{{ . }}</p>{{ end }}
         <details class="practice-task"><summary>Read the full task</summary>
           <div class="scenario-content">
-            {{/* Leave the worked answer on the homepage instead of showing it during an attempt. */}}
-            {{ index (split .Content `<details class="worked-example">`) 0 | safeHTML }}
+            {{ index $taskParts 0 | safeHTML }}
           </div>
         </details>
       </aside>
@@ -72,6 +73,9 @@
       <h3>Verification and handoff</h3>
       <p id="review-evidence"></p>
     </section>
+    {{ if gt (len $taskParts) 1 }}
+      {{ printf "%s%s" $workedExampleStart (index $taskParts 1) | safeHTML }}
+    {{ end }}
     <button type="button" class="button secondary" id="restart">Start a new attempt</button>
   </section>
 </main>

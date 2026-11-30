@@ -9,10 +9,5 @@
   </summary>
   <div class="home-scenario-body">
     <a class="button primary" href="{{ .RelPermalink }}">Try this scenario</a>
-    {{ partial "scenario-sidebar.html" . }}
-    <div class="scenario-content">
-      {{/* Namespace Markdown IDs and nest its section headings under the scenario title. */}}
-      {{ .Content | replaceRE `<h2 id="([^"]+)">` (printf `<h4 id="%s-${1}">` $id) | replaceRE `</h2>` "</h4>" | safeHTML }}
-    </div>
   </div>
 </details>

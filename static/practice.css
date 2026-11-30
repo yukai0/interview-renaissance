@@ -32,7 +32,18 @@
 .practice-brief { min-width: 0; padding: 1.5rem; border-right: 1px solid var(--line); background: #f1f3ef; }
 .practice-brief h2, .practice-board h2 { margin-bottom: .75rem; font-size: 1.45rem; letter-spacing: -.035em; }
 .practice-brief p { color: #454d46; font-size: .94rem; }
-.practice-task .scenario-content { overflow-wrap: anywhere; }
+.practice-task { border: 0; }
+.practice-task > summary {
+  padding: .9rem 2.5rem .9rem 1rem;
+  border: 1px solid #a5b5e6;
+  border-radius: 8px;
+  background: #edf1ff;
+  color: var(--blue);
+  font-size: 1.1rem;
+}
+.practice-task > summary:hover { background: #e3eaff; }
+.practice-task > summary::after { right: .9rem; top: 50%; transform: translateY(-50%); }
+.practice-task .scenario-content { padding-top: 1.25rem; overflow-wrap: anywhere; }
 .practice-task .scenario-content h2 { font-size: 1.18rem; }
 .practice-board { padding: clamp(1.25rem, 3vw, 2.5rem); }
 .practice-start { max-width: 490px; padding: 1.5rem 0; }
