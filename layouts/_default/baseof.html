@@ -7,7 +7,7 @@
   <title>{{ .Title }}{{ if not .IsHome }} | {{ site.Title }}{{ end }}</title>
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ "styles.css" | relURL }}">
-  <link rel="stylesheet" href="{{ "scenarios.css" | relURL }}">
+  <link rel="stylesheet" href="{{ (resources.Get "scenarios.css" | fingerprint).RelPermalink }}">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

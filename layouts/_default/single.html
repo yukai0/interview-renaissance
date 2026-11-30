@@ -79,6 +79,6 @@
     <button type="button" class="button secondary" id="restart">Start a new attempt</button>
   </section>
 </main>
-<link rel="stylesheet" href="{{ "practice.css" | relURL }}">
+<link rel="stylesheet" href="{{ (resources.Get "practice.css" | fingerprint).RelPermalink }}">
 <script type="module" src="{{ "practice.mjs" | relURL }}"></script>
 {{ end }}
