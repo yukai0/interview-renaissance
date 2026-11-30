@@ -1,0 +1,9 @@
+{
+  "name": "activity-feed-challenge",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/buildFeed.test.js",
+    "benchmark": "node scripts/benchmark.js"
+  }
+}

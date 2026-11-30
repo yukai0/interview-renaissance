@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ .Description | default "Practice real engineering and program management work with Patchwork." }}">
+  <title>{{ .Title }}{{ if not .IsHome }} | {{ site.Title }}{{ end }}</title>
+  <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ "styles.css" | relURL }}">
+  {{ if not .IsHome }}<link rel="stylesheet" href="{{ "scenarios.css" | relURL }}">{{ end }}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {{ partial "header.html" . }}
+  {{ block "main" . }}{{ end }}
+  <footer><div class="wrap footer-inner">
+    <a class="wordmark" href="{{ "" | relURL }}" aria-label="Patchwork home">{{ partial "wordmark.html" }}</a>
+    <p>Practice for real technical work.</p>
+    <a href="#main">Back to top</a>
+  </div></footer>
+</body>
+</html>

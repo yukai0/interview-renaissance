@@ -1,0 +1,20 @@
+{{ define "main" }}
+<main id="main" class="wrap scenario-hub">
+  <div class="scenario-masthead">
+    <p class="eyebrow">PRACTICE LIBRARY</p>
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+  </div>
+  <div class="scenario-grid">
+    {{ range .RegularPages.ByWeight }}
+    <article class="scenario-card">
+      <p class="eyebrow">{{ .Params.track }} <span class="meta-separator"> / </span> {{ .Params.duration }}</p>
+      <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      <p>{{ .Description }}</p>
+      <div class="scenario-outcome"><strong>Deliverable</strong><p>{{ .Params.deliverable }}</p></div>
+      <a class="button secondary" href="{{ .RelPermalink }}" aria-label="Open scenario: {{ .Title }}">Open scenario</a>
+    </article>
+    {{ end }}
+  </div>
+</main>
+{{ end }}

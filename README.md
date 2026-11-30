@@ -1,25 +1,31 @@
 # Patchwork
 
-Patchwork is a provisional name for an early concept: technical interviews based on realistic engineering work, where candidates can use AI and their preferred tools and teams review the result, verification, and decisions.
-
-This static landing page includes an illustrative, local-only assessment walkthrough. It does not run code, collect submissions, or provide an assessment platform. There is no backend, build step, analytics, or account system.
+Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates HTML and CSS from shared templates and Markdown. The site uses native disclosures for its sample walkthrough and worked answers. Candidates use their own tools and timer and run the downloadable engineering exercises locally.
 
 ## Preview locally
 
-From this directory, run:
+Install [Hugo](https://gohugo.io/installation/). The deployment workflow uses Hugo 0.147.9. From the project root:
 
 ```sh
-python3 -m http.server 8000
+hugo --baseURL http://localhost:8000/
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open <http://localhost:8000/>. Stop the server with Ctrl+C.
+Visit [localhost:8000](http://localhost:8000/) or [the scenario library](http://localhost:8000/demo/). Press **Ctrl+C** to stop the server. Rerun Hugo after editing or use `hugo server --baseURL http://localhost:1313/ --disableLiveReload` for continuous rebuilds without an injected script.
 
-## Publish with GitHub Pages
+## Scenario files
 
-When you are ready to publish, put these files at the root of a GitHub repository and push them to a branch. In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select the branch and **/(root)** folder, then select **Save**. GitHub will build and publish the site; the Pages settings will show its URL. See GitHub's [publishing source instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing makes the site publicly accessible.
+- Edit the four scenario briefs in `content/demo/`.
+- Edit the activity feed starter, checks, and benchmark in `examples/activity-feed/`. Run `npm test` and `npm run benchmark` there using Node.js. Refresh the published starter archive after changes with `python3 -m zipfile -c static/downloads/activity-feed.zip examples/activity-feed/*`.
+- The billing export exercise and program management worksheets live in `static/downloads/`. The billing starter intentionally fails one acceptance check; the task is to make the full suite pass.
+- See [the portal plan](docs/portal-plan.md) for a possible future hosted workflow.
 
-## Make it yours
+## Publish to GitHub Pages
 
-- Replace the provisional name in `index.html` (including the title and description) and this README. The four-square mark is styled in `styles.css`; update `favicon.svg` to match.
-- If you have a real contact or pilot destination, replace the closing section's `href="#example"` in `index.html` with that URL and update the button text. No contact destination is currently configured.
-- Edit the illustrative task, handoff, and rubric in `index.html`. Colors and layout live in `styles.css`; the accessible tab behavior lives in `script.js`.
+The repository previously published the root of `main` directly. That deployment contains the landing page but lacks `/demo/`. Publish the generated site with the workflow in `.github/workflows/pages.yml`:
+
+1. In the repository’s **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
+2. Commit the Hugo source and workflow in a checkout of the GitHub repository and push to `main`. When replacing the old source, remove its root `index.html`, `styles.css`, `favicon.svg`, and `script.js`. The generated `public/` directory is ignored.
+3. Open **Actions → Deploy Patchwork to GitHub Pages** and wait for the workflow to succeed. Use **Run workflow** on `main` to retry manually. Subsequent pushes to `main` rebuild and publish automatically.
+
+The workflow passes the Pages URL to Hugo so assets, links, scenario routes, and the custom 404 page work below the repository prefix. After deployment, open [the hosted scenario library](https://yukai0.github.io/interview-renaissance/demo/). See the [Hugo deployment guide](https://gohugo.io/host-and-deploy/deploy-to-github-pages/) and [GitHub Pages 404 guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites).

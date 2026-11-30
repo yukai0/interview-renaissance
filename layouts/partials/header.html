@@ -1,0 +1,11 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="{{ "" | relURL }}" aria-label="Patchwork home">{{ partial "wordmark.html" }}</a>
+    <nav aria-label="Main navigation">
+      <a href="{{ "" | relURL }}#how-it-works">How it works</a>
+      <a href="{{ "" | relURL }}#example">Example assessment</a>
+      <a href="{{ "demo/" | relURL }}"{{ if and (not .IsHome) (eq .Section "demo") }} aria-current="true"{{ end }}>Scenarios</a>
+      <a href="{{ "" | relURL }}#faq">FAQ</a>
+    </nav>
+  </div>
+</header>

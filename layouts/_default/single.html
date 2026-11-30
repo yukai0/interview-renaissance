@@ -1,0 +1,27 @@
+{{ define "main" }}
+<main id="main" class="wrap scenario-page">
+  <a class="breadcrumb" href="{{ .Parent.RelPermalink }}">All scenarios</a>
+  <div class="scenario-masthead">
+    <p class="eyebrow">{{ .Params.track }} <span class="meta-separator"> / </span> {{ .Params.duration }} suggested</p>
+    <h1>{{ .Title }}</h1>
+    <p>{{ .Description }}</p>
+  </div>
+  <div class="scenario-layout">
+    <aside class="scenario-sidebar" aria-label="Scenario reference">
+      <h2>At a glance</h2>
+      <p><strong>Deliverable</strong><br>{{ .Params.deliverable }}</p>
+      {{ with .Params.baseline }}<p><strong>Reference</strong><br>{{ . }}</p>{{ end }}
+      <p><strong>AI policy</strong><br>Use your preferred tools. Verify the result and explain your decisions.</p>
+      {{ with .Params.downloads }}
+      <h3>Scenario files</h3>
+      <ul>
+        {{ range . }}<li><a href="{{ .path | relURL }}" download>{{ .label }}</a></li>{{ end }}
+      </ul>
+      {{ end }}
+    </aside>
+    <article class="scenario-content">
+      {{ .Content }}
+    </article>
+  </div>
+</main>
+{{ end }}
