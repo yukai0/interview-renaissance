@@ -1,16 +1,80 @@
 {{ define "main" }}
-<main id="main" class="wrap scenario-page">
-  <a class="breadcrumb" href="{{ "" | relURL }}#scenarios">All scenarios</a>
-  <div class="scenario-masthead">
-    <p class="eyebrow">{{ .Params.track }} <span class="meta-separator"> / </span> {{ .Params.duration }} suggested</p>
+{{ $slug := .File.ContentBaseName }}
+{{ $bundles := dict "beat-the-baseline" "activity-feed.zip" "ship-the-fix" "billing-export.zip" "launch-a-program" "program-proposal.zip" "recover-a-program" "program-recovery.zip" }}
+{{ $minutes := int (index (split .Params.duration " ") 0) }}
+<main id="main" class="practice wrap" data-scenario="{{ $slug }}"{{ if site.Params.practiceBackend }} data-review-api="{{ "api/review" | relURL }}"{{ end }}>
+  <a class="breadcrumb" href="{{ "" | relURL }}#{{ $slug }}">All scenarios</a>
+  <div class="practice-heading">
+    <p class="eyebrow">{{ .Params.track }} · {{ .Params.duration }}</p>
     <h1>{{ .Title }}</h1>
     <p>{{ .Description }}</p>
   </div>
-  <div class="scenario-layout">
-    {{ partial "scenario-sidebar.html" . }}
-    <article class="scenario-content">
-      {{ .Content }}
-    </article>
+  <p id="practice-status" class="practice-status" role="status" aria-live="polite"></p>
+  <div id="candidate-view">
+    <div class="practice-toolbar">
+      <div><strong>Candidate workspace</strong><span class="practice-phase" id="phase">Ready to begin</span></div>
+      <div class="practice-time" id="clock" role="timer" aria-label="Time remaining">{{ printf "%02d:00" $minutes }}</div>
+    </div>
+    <div class="practice-layout">
+      <aside class="practice-brief" aria-label="Task brief">
+        <h2>Task brief</h2>
+        <p><strong>Deliverable</strong><br>{{ .Params.deliverable }}</p>
+        {{ with .Params.baseline }}<p><strong>Reference</strong><br>{{ . }}</p>{{ end }}
+        <details class="practice-task"><summary>Read the full task</summary>
+          <div class="scenario-content">
+            {{/* Leave the worked answer on the homepage instead of showing it during an attempt. */}}
+            {{ index (split .Content `<details class="worked-example">`) 0 | safeHTML }}
+          </div>
+        </details>
+      </aside>
+      <div class="practice-board">
+        <div class="practice-start" id="ready">
+          <h2>Start when you’re ready</h2>
+          <p>Begin to download the starter ZIP and start the {{ $minutes }}-minute timer. Work in your own editor or in the canvas, then submit your work and verification notes.</p>
+          <button type="button" class="button primary begin-button" id="begin" disabled>Begin</button>
+          <noscript><p>Enable JavaScript for the timer and submission. You can still download the starter files below.</p></noscript>
+        </div>
+        <form id="submission" class="practice-form" hidden>
+          <div class="practice-canvas-title"><h2>Work canvas</h2><a class="button secondary" id="starter-download" href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></div>
+          <label for="work">Solution or working notes</label>
+          <textarea id="work" rows="12" maxlength="16000" placeholder="Write your solution here or attach your completed files below."></textarea>
+          <div class="practice-fields">
+            <div>
+              <label for="artifact">Attach completed work <span>(optional if pasted above)</span></label>
+              <input id="artifact" type="file" accept=".zip,.patch,.diff,.txt,.md,.js,.py,.json,.csv">
+              <small>ZIP, patch, or text file. Up to 512 KB.</small>
+            </div>
+            <div>
+              <label for="evidence">Verification and handoff</label>
+              <textarea id="evidence" rows="4" maxlength="4000" placeholder="Describe what changed, what you verified, and any limitations."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="button primary">Submit for demo review</button>
+        </form>
+        <noscript><p><a href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></p></noscript>
+      </div>
+    </div>
+    <p class="practice-footnote">Use any editor or AI tool you prefer. The timer follows this attempt across refreshes. You can submit after time runs out, and the review shows that it was late.</p>
   </div>
+  <section id="employer-view" class="employer-view" aria-labelledby="employer-heading" hidden>
+    <p class="eyebrow">EMPLOYER PREVIEW</p>
+    <h2 id="employer-heading" tabindex="-1">Submission review</h2>
+    <p id="review-source"></p>
+    <div class="review-metrics" id="review-metrics"></div>
+    <div class="review-grid">
+      <section><h3>What’s supported by the submission</h3><ul id="strengths"></ul></section>
+      <section><h3>Follow-up flags</h3><ul id="flags"></ul></section>
+    </div>
+    <section class="review-work">
+      <h3>Submitted work</h3>
+      <a id="review-download" download hidden>Download submitted artifact</a>
+      <pre id="review-work"></pre>
+      <h3>Verification and handoff</h3>
+      <p id="review-evidence"></p>
+    </section>
+    <button type="button" class="button secondary" id="restart">Start a new attempt</button>
+  </section>
 </main>
+<link rel="stylesheet" href="{{ "practice.css" | relURL }}">
+<script type="module" src="{{ "practice.mjs" | relURL }}"></script>
 {{ end }}

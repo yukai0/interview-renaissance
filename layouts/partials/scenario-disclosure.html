@@ -7,7 +7,8 @@
       <span class="home-scenario-description">{{ .Description }}</span>
     </h3>
   </summary>
-  <div class="home-scenario-body scenario-layout">
+  <div class="home-scenario-body">
+    <a class="button primary" href="{{ .RelPermalink }}">Try this scenario</a>
     {{ partial "scenario-sidebar.html" . }}
     <div class="scenario-content">
       {{/* Namespace Markdown IDs and nest its section headings under the scenario title. */}}

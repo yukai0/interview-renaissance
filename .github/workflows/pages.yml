@@ -50,7 +50,11 @@ jobs:
           test -s public/demo/launch-a-program/index.html
           test -s public/demo/recover-a-program/index.html
           test -s public/404.html
-          test -s public/downloads/activity-feed.zip
+          test -s public/practice.mjs
+          test -s public/practice-grader.mjs
+          for bundle in activity-feed billing-export program-proposal program-recovery; do
+            test -s "public/downloads/$bundle.zip"
+          done
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:

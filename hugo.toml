@@ -2,3 +2,6 @@ baseURL = 'https://yukai0.github.io/interview-renaissance/'
 languageCode = 'en-us'
 title = 'Patchwork'
 disableKinds = ['taxonomy', 'term', 'RSS', 'sitemap']
+
+[params]
+practiceBackend = false

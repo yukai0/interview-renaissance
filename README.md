@@ -1,6 +1,6 @@
 # Patchwork
 
-Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates HTML and CSS from shared templates and Markdown. All four scenarios and their worked answers can be opened on the homepage using native disclosures. Candidates use their own tools and timer and run the downloadable engineering exercises locally.
+Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates the homepage and four practice workspaces. Open a scenario card and choose **Try this scenario** to start a timed attempt, download its starter ZIP, and submit work for an employer preview.
 
 ## Preview locally
 
@@ -12,6 +12,15 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
 Visit [the homepage scenarios](http://localhost:8000/#scenarios). Press **Ctrl+C** to stop the server. Rerun Hugo after editing or use `hugo server --baseURL http://localhost:1313/ --disableLiveReload` for continuous rebuilds without an injected script.
+
+The static build, including GitHub Pages, uses a mock grader in the browser. To run the same grader through the local backend, use Node.js 22 or newer:
+
+```sh
+hugo --config hugo.toml,hugo.backend.toml --baseURL http://localhost:8000/
+node server/demo.mjs
+```
+
+Open [localhost:8000](http://localhost:8000/#scenarios). The loopback server serves the built site and handles `POST /api/review`. The grader inspects text and ZIP filenames for scenario-specific rubric signals. It does not extract or execute uploaded files, verify candidate claims, or make hiring decisions. The employer preview and countdown are saved in the candidate’s browser. The demo backend processes requests in memory and does not provide a shared submissions database or trusted timing.
 
 ## Scenario files
 

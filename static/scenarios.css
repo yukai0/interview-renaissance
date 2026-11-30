@@ -32,18 +32,48 @@
 .preview-list a { text-underline-offset: .2em; }
 .preview-list a:hover { color: var(--blue); }
 .home-scenarios { background: #e9ede5; }
-.home-scenario-list { display: grid; gap: 1rem; }
-.home-scenario { background: var(--white); border: 1px solid var(--line); scroll-margin-top: 1rem; }
-.home-scenario:target { border-color: var(--blue); }
-.home-scenario-summary { padding: 1.35rem 3.75rem 1.35rem clamp(1rem, 3vw, 2rem); }
-.home-scenario-summary:hover { background: #f4f6f0; }
-.home-scenario-summary::after { top: 1.25rem; right: 1.5rem; }
+/* Scenario cards */
+.home-scenario-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+.home-scenario {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 3px 10px #25341a08;
+  scroll-margin-top: 1rem;
+}
+.home-scenario:target, .home-scenario[open] { border-color: #8799d3; }
+.home-scenario-summary {
+  display: block;
+  min-height: 180px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  padding-right: 3.4rem;
+  border-radius: 11px;
+}
+.home-scenario-summary:hover { background: #f5f7ff; }
+.home-scenario-summary::after {
+  top: 1.4rem;
+  right: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid #d6def8;
+  border-radius: 50%;
+  background: #edf1ff;
+}
 .home-scenario-summary h3 { margin: 0; }
 .home-scenario-summary span { display: block; }
 .home-scenario-meta { font: 700 .72rem/1.5 var(--mono); color: var(--blue); }
-.home-scenario-title { font-size: clamp(1.35rem, 2.25vw, 1.9rem); line-height: 1.15; letter-spacing: -.035em; margin-top: .4rem; }
-.home-scenario-description { font-size: .98rem; font-weight: 400; color: var(--muted); margin-top: .55rem; }
-.home-scenario-body { border-top: 1px solid var(--line); padding: clamp(1rem, 3vw, 2rem); gap: clamp(1.5rem, 4vw, 3.5rem); }
+.home-scenario-title { font-size: clamp(1.35rem, 2.4vw, 1.95rem); line-height: 1.15; letter-spacing: -.035em; margin-top: .5rem; }
+.home-scenario-description { font-size: .98rem; font-weight: 400; color: var(--muted); margin-top: .65rem; }
+.home-scenario-body { display: grid; gap: 1.5rem; padding: clamp(1rem, 3vw, 2rem); border-top: 1px solid var(--line); }
+.home-scenario-body > .button { justify-self: start; }
 @media (max-width: 700px) {
-  .scenario-grid, .scenario-layout { grid-template-columns: minmax(0, 1fr); }
+  .scenario-grid, .scenario-layout, .home-scenario-list { grid-template-columns: minmax(0, 1fr); }
+  .home-scenario-summary { min-height: 0; }
 }
