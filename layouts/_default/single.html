@@ -35,33 +35,56 @@
           <p>Begin to download the starter ZIP and start the {{ $minutes }}-minute timer. You can practice in your own editor or use the optional canvas.</p>
           <div class="practice-start-actions">
             <button type="button" class="button primary begin-button" id="begin" disabled>Begin</button>
-            <button type="button" class="button secondary" id="preview-review" disabled>View mock review</button>
+            <button type="button" class="button secondary" id="preview-review" data-open-mock disabled>See mock review</button>
           </div>
           <noscript><p>Enable JavaScript for the timer and employer view. You can download the starter files below.</p></noscript>
         </div>
         <form id="submission" class="practice-form" hidden>
           <div class="practice-canvas-title"><h2>Work canvas</h2><a class="button secondary" id="starter-download" href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></div>
-          <p id="canvas-note" class="practice-footnote">You can leave the work canvas and all other fields blank.</p>
+          <p id="canvas-note" class="practice-footnote">Leave the canvas blank to see the mock review. To submit practice work, enter your solution or attach a file.</p>
           <label for="work">Solution or working notes <span>(optional)</span></label>
           <textarea id="work" rows="12" maxlength="16000" aria-describedby="canvas-note" placeholder="Use this space if you want to practice."></textarea>
           <div class="practice-fields">
             <div>
               <label for="artifact">Choose a practice attachment <span>(optional)</span></label>
               <input id="artifact" type="file" accept=".zip,.patch,.diff,.txt,.md,.js,.py,.json,.csv">
-              <small>This selection stays in your browser.</small>
+              <small>Up to 512 KB. Submissions are saved in this browser.</small>
             </div>
             <div>
               <label for="evidence">Verification and handoff</label>
               <textarea id="evidence" rows="4" maxlength="4000" placeholder="Describe what changed, what you verified, and any limitations."></textarea>
             </div>
           </div>
-          <button type="submit" class="button primary">See employer view</button>
+          <div class="practice-actions">
+            <button type="submit" class="button primary">Submit</button>
+            <button type="button" class="button secondary" data-open-mock>See mock review</button>
+            <button type="button" class="button secondary practice-restart" data-restart>Restart</button>
+          </div>
         </form>
         <noscript><p><a href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></p></noscript>
       </div>
     </div>
-    <p class="practice-footnote">Use any editor or AI tool you prefer. The timer follows this attempt across refreshes. You can finish the rehearsal after time runs out.</p>
+    <p class="practice-footnote">Use any editor or AI tool you prefer. The timer follows this attempt across refreshes. You can submit after it runs out.</p>
   </div>
+  <section id="receipt-view" class="employer-view practice-receipt" aria-labelledby="receipt-heading" hidden>
+    <p class="review-label review-label--pass">Practice submission</p>
+    <h2 id="receipt-heading" tabindex="-1">Work submitted</h2>
+    <p>Your submission is saved in this browser. The mock employer review uses a separate fictional example.</p>
+    <p><strong>Time used</strong> <span id="receipt-time"></span></p>
+    <section class="review-work" aria-labelledby="receipt-work-title">
+      <h3 id="receipt-work-title">Submitted work</h3>
+      <pre id="receipt-work" hidden></pre>
+      <a id="receipt-attachment" download hidden></a>
+      <div id="receipt-handoff" hidden>
+        <h4>Verification and handoff</h4>
+        <p id="receipt-evidence"></p>
+      </div>
+    </section>
+    <div class="practice-actions">
+      <button type="button" class="button primary" data-open-mock>See mock review</button>
+      <button type="button" class="button secondary practice-restart" data-restart>Restart</button>
+    </div>
+  </section>
   {{ partial "mock-review.html" . }}
 </main>
 <link rel="stylesheet" href="{{ (resources.Get "practice.css" | fingerprint).RelPermalink }}">

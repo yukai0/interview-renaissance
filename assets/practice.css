@@ -47,7 +47,8 @@
 .practice-task .scenario-content h2 { font-size: 1.18rem; }
 .practice-board { padding: clamp(1.25rem, 3vw, 2.5rem); }
 .practice-start { max-width: 490px; padding: 1.5rem 0; }
-.practice-start-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: stretch; }
+.practice-start-actions, .practice-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: stretch; }
+.practice-restart { border-color: #bac2d5; color: #46506b; }
 .begin-button { min-width: min(100%, 190px); padding: 1.05rem 1.5rem; font-size: 1.15rem; }
 .practice button:disabled { opacity: .55; cursor: wait; }
 .practice-canvas-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
@@ -119,6 +120,8 @@
 .review-work blockquote { margin: 0; border-left: 3px solid #a78cd2; padding: .7rem .9rem; background: #f8f4ff; }
 .review-work pre { margin: 0; padding: .9rem; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; background: #232c40; color: #f4f6ff; }
 .review-work code { font: inherit; }
+#receipt-evidence { overflow-wrap: anywhere; white-space: pre-wrap; }
+#receipt-attachment { display: inline-block; margin-top: .75rem; color: var(--blue); overflow-wrap: anywhere; }
 .review-next { border-color: #c8d6fc; background: #edf2ff; color: #243671; }
 .review-next p { margin: 0; }
 @media (max-width: 760px) {

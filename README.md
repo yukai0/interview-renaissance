@@ -13,7 +13,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Visit [the homepage scenarios](http://localhost:8000/#scenarios). Press **Ctrl+C** to stop the server. Rerun Hugo after editing or use `hugo server --baseURL http://localhost:1313/ --disableLiveReload` for continuous rebuilds without an injected script.
 
-The employer preview evaluates a fictional AI-assisted submission for each scenario. You can open it directly with **View mock review** or reach it by finishing a practice attempt. To serve the same examples through the local demo backend, use Node.js 22 or newer:
+**Submit** saves the current practice work and optional file in your browser and stops the timer. **See mock review** opens a separate fictional AI-assisted example, including with the canvas blank. **Restart** clears the current scenario attempt and returns to **Begin**. To serve the mock examples through the local demo backend, use Node.js 22 or newer:
 
 ```sh
 hugo --config hugo.toml,hugo.backend.toml --baseURL http://localhost:8000/
