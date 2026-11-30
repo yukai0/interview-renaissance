@@ -1,0 +1,55 @@
+{{ $review := index site.Data.mock_reviews .File.ContentBaseName }}
+<section id="employer-view" class="employer-view" aria-labelledby="employer-heading" hidden>
+  <p class="review-label review-label--mock">Mock evaluation · Fictional candidate</p>
+  <h2 id="employer-heading" tabindex="-1">Submission review</h2>
+  <p class="review-intro">This review uses a fixed AI-assisted example for this scenario. Your practice work is separate.</p>
+
+  <section class="review-verdict review-verdict--{{ $review.tone }}" aria-labelledby="review-verdict">
+    <p class="review-label">Final verdict</p>
+    <h3 id="review-verdict">{{ $review.verdict }}</h3>
+    <p>{{ $review.rationale }}</p>
+  </section>
+
+  <dl class="review-metrics">
+    <div><dt>Task completion</dt><dd>{{ $review.completion }}</dd></div>
+    <div><dt>Time used</dt><dd>{{ $review.time }}</dd></div>
+    <div><dt>Verification</dt><dd>{{ $review.verification }}</dd></div>
+  </dl>
+
+  <div class="review-grid">
+    <section class="review-positive"><h3>Pros</h3><ul>
+      {{ range $review.pros }}<li>{{ . }}</li>{{ end }}
+    </ul></section>
+    <section class="review-caution"><h3>Cons</h3><ul>
+      {{ range $review.cons }}<li>{{ . }}</li>{{ end }}
+    </ul></section>
+  </div>
+
+  <section class="review-evidence" aria-labelledby="evidence-title">
+    <h3 id="evidence-title">Evaluation evidence</h3>
+    <ul class="review-checks">
+      {{ range $review.checks }}
+      <li>
+        <div><strong>{{ .label }}</strong><span class="review-label review-label--{{ .tone }}">{{ .status }}</span></div>
+        <p>{{ .detail }}</p>
+      </li>
+      {{ end }}
+    </ul>
+  </section>
+
+  <section class="review-work" aria-labelledby="sample-title">
+    <p class="review-label review-label--sample">AI-assisted sample</p>
+    <h3 id="sample-title">What the candidate submitted</h3>
+    <h4>Candidate handoff</h4>
+    <blockquote>{{ $review.handoff }}</blockquote>
+    <h4>How they used AI</h4>
+    <p>{{ $review.ai }}</p>
+    <h4>{{ $review.artifact_label }}</h4>
+    <pre><code>{{ $review.artifact }}</code></pre>
+  </section>
+  <section class="review-next" aria-labelledby="review-next-title">
+    <h3 id="review-next-title">What to ask next</h3>
+    <p>{{ $review.next_step }}</p>
+  </section>
+  <button type="button" class="button secondary" id="restart">Back to practice</button>
+</section>

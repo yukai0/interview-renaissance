@@ -1,8 +1,8 @@
 import { createServer } from 'node:http';
-import { createReadStream } from 'node:fs';
+import { createReadStream, readFileSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
-import { gradeSubmission } from '../static/practice-grader.mjs';
+const samples = JSON.parse(readFileSync(new URL('../data/mock_reviews.json', import.meta.url), 'utf8'));
 
 const output = resolve(process.argv[2] || 'public');
 const port = Number(process.env.PATCHWORK_PORT || 8000);
@@ -29,23 +29,22 @@ async function review(request, response) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > 850 * 1024) {
-      json(response, 413, { error: 'The submission exceeds the demo limit.' });
+    if (size > 1024) {
+      json(response, 413, { error: 'Send a scenario identifier to open a mock review.' });
       return;
     }
     chunks.push(chunk);
   }
-  let submission;
+  let input;
   try {
-    submission = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {
-    return json(response, 400, { error: 'The submission is not valid JSON.' });
+    return json(response, 400, { error: 'The request is not valid JSON.' });
   }
-  try {
-    return json(response, 200, { review: gradeSubmission(submission) });
-  } catch (error) {
-    return json(response, 422, { error: error.message });
+  if (typeof input?.scenario !== 'string' || !Object.hasOwn(samples, input.scenario)) {
+    return json(response, 404, { error: 'No mock review for this scenario.' });
   }
+  return json(response, 200, { review: samples[input.scenario] });
 }
 
 createServer(async (request, response) => {

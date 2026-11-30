@@ -4,7 +4,7 @@
 {{ $minutes := int (index (split .Params.duration " ") 0) }}
 {{ $workedExampleStart := `<details class="worked-example">` }}
 {{ $taskParts := split .Content $workedExampleStart }}
-<main id="main" class="practice wrap" data-scenario="{{ $slug }}"{{ if site.Params.practiceBackend }} data-review-api="{{ "api/review" | relURL }}"{{ end }}>
+<main id="main" class="practice wrap" data-scenario="{{ $slug }}" data-duration="{{ $minutes }}"{{ if site.Params.practiceBackend }} data-review-api="{{ "api/review" | relURL }}"{{ end }}>
   <a class="breadcrumb" href="{{ "" | relURL }}#{{ $slug }}">All scenarios</a>
   <div class="practice-heading">
     <p class="eyebrow">{{ .Params.track }} · {{ .Params.duration }}</p>
@@ -32,7 +32,10 @@
         <div class="practice-start" id="ready">
           <h2>Start when you’re ready</h2>
           <p>Begin to download the starter ZIP and start the {{ $minutes }}-minute timer. Work in your own editor or in the canvas, then submit your work and verification notes.</p>
-          <button type="button" class="button primary begin-button" id="begin" disabled>Begin</button>
+          <div class="practice-start-actions">
+            <button type="button" class="button primary begin-button" id="begin" disabled>Begin</button>
+            <button type="button" class="button secondary" id="preview-review" disabled>View mock review</button>
+          </div>
           <noscript><p>Enable JavaScript for the timer and submission. You can still download the starter files below.</p></noscript>
         </div>
         <form id="submission" class="practice-form" hidden>
@@ -41,44 +44,25 @@
           <textarea id="work" rows="12" maxlength="16000" placeholder="Write your solution here or attach your completed files below."></textarea>
           <div class="practice-fields">
             <div>
-              <label for="artifact">Attach completed work <span>(optional if pasted above)</span></label>
+              <label for="artifact">Choose a practice attachment <span>(optional)</span></label>
               <input id="artifact" type="file" accept=".zip,.patch,.diff,.txt,.md,.js,.py,.json,.csv">
-              <small>ZIP, patch, or text file. Up to 512 KB.</small>
+              <small>This selection stays in your browser.</small>
             </div>
             <div>
               <label for="evidence">Verification and handoff</label>
               <textarea id="evidence" rows="4" maxlength="4000" placeholder="Describe what changed, what you verified, and any limitations."></textarea>
             </div>
           </div>
-          <button type="submit" class="button primary">Submit for demo review</button>
+          <p class="practice-footnote">Finishing opens the fictional candidate review. Your practice text and files stay in this browser.</p>
+          <button type="submit" class="button primary">Finish and view mock review</button>
         </form>
         <noscript><p><a href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></p></noscript>
       </div>
     </div>
-    <p class="practice-footnote">Use any editor or AI tool you prefer. The timer follows this attempt across refreshes. You can submit after time runs out, and the review shows that it was late.</p>
+    <p class="practice-footnote">Use any editor or AI tool you prefer. The timer follows this attempt across refreshes. You can finish the rehearsal after time runs out.</p>
   </div>
-  <section id="employer-view" class="employer-view" aria-labelledby="employer-heading" hidden>
-    <p class="eyebrow">EMPLOYER PREVIEW</p>
-    <h2 id="employer-heading" tabindex="-1">Submission review</h2>
-    <p id="review-source"></p>
-    <div class="review-metrics" id="review-metrics"></div>
-    <div class="review-grid">
-      <section><h3>What’s supported by the submission</h3><ul id="strengths"></ul></section>
-      <section><h3>Follow-up flags</h3><ul id="flags"></ul></section>
-    </div>
-    <section class="review-work">
-      <h3>Submitted work</h3>
-      <a id="review-download" download hidden>Download submitted artifact</a>
-      <pre id="review-work"></pre>
-      <h3>Verification and handoff</h3>
-      <p id="review-evidence"></p>
-    </section>
-    {{ if gt (len $taskParts) 1 }}
-      {{ printf "%s%s" $workedExampleStart (index $taskParts 1) | safeHTML }}
-    {{ end }}
-    <button type="button" class="button secondary" id="restart">Start a new attempt</button>
-  </section>
+  {{ partial "mock-review.html" . }}
 </main>
 <link rel="stylesheet" href="{{ (resources.Get "practice.css" | fingerprint).RelPermalink }}">
-<script type="module" src="{{ "practice.mjs" | relURL }}"></script>
+<script type="module" src="{{ (resources.Get "practice.mjs" | fingerprint).RelPermalink }}"></script>
 {{ end }}

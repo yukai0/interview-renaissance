@@ -1,0 +1,170 @@
+{
+  "beat-the-baseline": {
+    "verdict": "Advance to the next round",
+    "tone": "advance",
+    "rationale": "This is a strong submission. The speedup is tied to an algorithm change, and the candidate caught and fixed a behavior regression introduced by the AI draft.",
+    "time": "24 of 35 min",
+    "completion": "Core requirements met",
+    "verification": "6 tests passed in the example",
+    "handoff": "I traced the slowdown to profiles.find() inside the event loop. I asked an AI assistant for a faster lookup and a test plan. Its first draft used new Map(profiles.map(...)), which kept the last profile for duplicate IDs. I ran the starter tests, reproduced the failure, and changed the index to keep the first match. I added a case with an empty profile list and three events to check the fallback and ordering together.",
+    "ai": "I gave the assistant the function and the existing tests. I checked its output against the task before keeping it. I wrote the first-match guard and reran both commands on the same machine.",
+    "artifact_label": "Patch excerpt · src/buildFeed.js",
+    "artifact": "function buildFeed(events, profiles) {\n  const authorById = new Map();\n  for (const profile of profiles) {\n    if (!authorById.has(profile.id)) {\n      authorById.set(profile.id, profile);\n    }\n  }\n  return events.map((event) => {\n    return formatFeedItem(event, authorById.get(event.authorId));\n  });\n}",
+    "checks": [
+      {
+        "label": "Regression tests",
+        "status": "Pass in sample",
+        "tone": "pass",
+        "detail": "Order, output shape, missing authors, empty inputs, duplicate IDs, and input immutability were checked."
+      },
+      {
+        "label": "5,000-event benchmark",
+        "status": "Improved",
+        "tone": "pass",
+        "detail": "Illustrative same-machine median: 38.3 ms before and 0.6 ms after. Expected time changes from O(E × P) to O(E + P)."
+      },
+      {
+        "label": "Memory and scale",
+        "status": "Follow up",
+        "tone": "follow-up",
+        "detail": "The index uses O(P) extra memory. Peak memory and larger datasets were outside the sample run."
+      }
+    ],
+    "pros": [
+      "Preserved the first-match rule and the existing formatter while removing the repeated profile scan.",
+      "Used the starter suite to catch a plausible AI-generated regression before submission.",
+      "Compared the same workload before and after and explained why the algorithm scales better."
+    ],
+    "cons": [
+      "Benchmarked only one machine and two dataset sizes.",
+      "Explained the O(P) memory cost without measuring peak memory."
+    ],
+    "next_step": "Ask how they would measure memory at higher profile counts and when they would avoid building the index."
+  },
+  "ship-the-fix": {
+    "verdict": "Advance to the next round",
+    "tone": "advance",
+    "rationale": "This is a good submission for the time box. The candidate found the root cause, shipped a narrow fix, verified the contract, and gave Support an actionable handoff.",
+    "time": "19 of 30 min",
+    "completion": "Core requirements met",
+    "verification": "3 acceptance checks passed in the example",
+    "handoff": "I ran the starter suite and reproduced the missing zero-dollar invoice. My first AI prompt asked why a valid row could disappear. It suggested checking truthiness and also proposed rewriting the CSV loop. I kept the one-line change that skips only missing amounts. Then I reran all three tests and inspected a generated CSV with zero, a credit, and a comma in the account name.",
+    "ai": "The assistant helped narrow the root cause and suggested edge cases. I kept the existing writer and checked the output myself. I didn’t use its proposed refactor.",
+    "artifact_label": "Patch excerpt · billing_export.py",
+    "artifact": "-        if invoice.get(\"total_cents\"):\n+        if invoice.get(\"total_cents\") is not None:\n             writer.writerow({field: invoice.get(field) for field in FIELDS})\n\nHandoff: Regenerate the affected monthly file, reconcile completed row\ncount and cents total, then ask Support to share the corrected export.",
+    "checks": [
+      {
+        "label": "Zero-dollar invoice",
+        "status": "Pass in sample",
+        "tone": "pass",
+        "detail": "The explicit None check includes zero and still omits missing amounts."
+      },
+      {
+        "label": "Export contract",
+        "status": "Pass in sample",
+        "tone": "pass",
+        "detail": "The submitted test run covers headers, row order, credits, quoting, and incomplete rows."
+      },
+      {
+        "label": "Rollout",
+        "status": "Follow up",
+        "tone": "follow-up",
+        "detail": "The handoff proposes a reconciliation. It does not name who owns that final check."
+      }
+    ],
+    "pros": [
+      "Reproduced the failure before making a focused change.",
+      "Preserved the CSV writer and ran the complete acceptance suite.",
+      "Finished inside the reference time with a practical reconciliation plan."
+    ],
+    "cons": [
+      "Did not name the owner for regenerating and checking the export.",
+      "Spot-checked synthetic records only. The handoff still needs a production check after release."
+    ],
+    "next_step": "Ask who owns the reconciliation and what they would do if the regenerated total differed."
+  },
+  "launch-a-program": {
+    "verdict": "Advance to the next round",
+    "tone": "advance",
+    "rationale": "This is a good submission. It gives the sponsor a decision, sets milestones for the upcoming cohort, and keeps the pilot within the staffing and access constraints.",
+    "time": "37 of 45 min",
+    "completion": "Core requirements met",
+    "verification": "Milestones, owner, and success measure included",
+    "handoff": "I asked an AI assistant for a first-pass proposal and a checklist of assumptions. Its outline proposed a dedicated engineer and a rollout to all teams. I replaced that with one engineer-day per week and the six-person cohort. I checked every milestone against the week-three start date and added a separate count of hires without a reviewed change.",
+    "ai": "AI helped structure the proposal and identify risks. I reconciled the plan with the given resources and kept access approval with IT.",
+    "artifact_label": "Proposal excerpt · developer onboarding pilot",
+    "artifact": "Decision: Approve an eight-week pilot and one engineer-day per week.\nScope: The six hires arriving in week three.\nWeeks 1–2: IT confirms access lead times, DevEx verifies the setup guide,\nand managers assign a small first task to each hire.\nWeek 3: Record the first working day and first reviewed change for each hire.\nWeek 8: Compare the median with the 10-day baseline. Target 5 business days.\nGuardrail: Keep existing access approvals and report incomplete observations.",
+    "checks": [
+      {
+        "label": "Approval and scope",
+        "status": "Present",
+        "tone": "pass",
+        "detail": "The proposal specifies the staffing ask, cohort, and eight-week decision window."
+      },
+      {
+        "label": "Ownership and milestones",
+        "status": "Present",
+        "tone": "pass",
+        "detail": "IT, Developer Experience, and engineering managers have distinct responsibilities before the cohort arrives."
+      },
+      {
+        "label": "Measurement",
+        "status": "Follow up",
+        "tone": "follow-up",
+        "detail": "The proposal includes a baseline, target, and guardrail. The sample is too small to promise the same result at scale."
+      }
+    ],
+    "pros": [
+      "Turned a generic AI outline into an executable pilot with a clear approval request.",
+      "Set owners and prepared the cohort before its start date.",
+      "Tracked incomplete observations so the median does not hide delays."
+    ],
+    "cons": [
+      "The six-person pilot has limited power to separate process improvements from cohort differences.",
+      "No named backup owner if the access dependency slips."
+    ],
+    "next_step": "Ask for a backup plan if IT misses the access deadline and how they would compare cohorts fairly."
+  },
+  "recover-a-program": {
+    "verdict": "Hold for follow-up",
+    "tone": "hold",
+    "rationale": "The candidate showed good prioritization, but the sample is incomplete. They need to resolve who owns the rollback rehearsal and what to do if it fails before advancing.",
+    "time": "34 of 40 min",
+    "completion": "Partially complete",
+    "verification": "Rollout and escalation gaps remain",
+    "handoff": "I gave an AI assistant the four remaining services and asked it to identify the critical path. It initially suggested moving Identity in week three. I checked the brief and corrected that to week four. I wrote a staged recovery plan and a sponsor ask for one week of legacy overlap. I ran out of time before finishing rehearsal assignments and escalation triggers.",
+    "ai": "I used AI to explore cutover options, then confirmed that Security’s week-four slot was fixed. The submitted plan still has an open rollback action.",
+    "artifact_label": "Recovery memo excerpt · logging migration",
+    "artifact": "This week: Catalog and Search can move first. Their owners validate each.\nNext week: Platform ships the Billing schema fix; Billing validates it over two days.\nWeek 4: Identity waits for Security review, then moves if cleared.\nSponsor ask: Authorize one week of overlap at $8,000 and stage the shutdown.\nOpen item: Schedule and assign the rollback rehearsal before shutdown.",
+    "checks": [
+      {
+        "label": "Critical path",
+        "status": "Present",
+        "tone": "pass",
+        "detail": "The plan accounts for the Billing dependency and the fixed Identity security review."
+      },
+      {
+        "label": "Rollback ownership",
+        "status": "Missing",
+        "tone": "missing",
+        "detail": "No owner or date for the required rollback rehearsal. Shutdown cannot be approved from this plan."
+      },
+      {
+        "label": "Escalation",
+        "status": "Follow up",
+        "tone": "follow-up",
+        "detail": "The memo does not specify who escalates if the Billing fix slips or the rehearsal fails."
+      }
+    ],
+    "pros": [
+      "Identified the Identity review as a hard dependency and corrected the AI’s infeasible date.",
+      "Sequenced Catalog and Search early while Billing remains dependent on Platform.",
+      "Presented a costed decision for the sponsor."
+    ],
+    "cons": [
+      "Left the mandatory rollback rehearsal without an owner or date.",
+      "Did not define failure criteria or an escalation trigger for the cutover decision."
+    ],
+    "next_step": "Ask for a named rollback owner, a rehearsal deadline, and a clear decision tree for failure or delay."
+  }
+}

@@ -50,8 +50,7 @@ jobs:
           test -s public/demo/launch-a-program/index.html
           test -s public/demo/recover-a-program/index.html
           test -s public/404.html
-          test -s public/practice.mjs
-          test -s public/practice-grader.mjs
+          compgen -G 'public/practice.*.mjs' >/dev/null
           for bundle in activity-feed billing-export program-proposal program-recovery; do
             test -s "public/downloads/$bundle.zip"
           done

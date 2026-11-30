@@ -13,14 +13,14 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Visit [the homepage scenarios](http://localhost:8000/#scenarios). Press **Ctrl+C** to stop the server. Rerun Hugo after editing or use `hugo server --baseURL http://localhost:1313/ --disableLiveReload` for continuous rebuilds without an injected script.
 
-The static build, including GitHub Pages, uses a mock grader in the browser. To run the same grader through the local backend, use Node.js 22 or newer:
+The employer preview evaluates a fictional AI-assisted submission for each scenario. You can open it directly with **View mock review** or reach it by finishing a practice attempt. To serve the same examples through the local demo backend, use Node.js 22 or newer:
 
 ```sh
 hugo --config hugo.toml,hugo.backend.toml --baseURL http://localhost:8000/
 node server/demo.mjs
 ```
 
-Open [localhost:8000](http://localhost:8000/#scenarios). The loopback server serves the built site and handles `POST /api/review`. The grader inspects text and ZIP filenames for scenario-specific rubric signals. It does not extract or execute uploaded files, verify candidate claims, or make hiring decisions. The employer preview and countdown are saved in the candidate’s browser. The demo backend processes requests in memory and does not provide a shared submissions database or trusted timing.
+Open [localhost:8000](http://localhost:8000/#scenarios). The loopback server serves the built site and returns a fixed example from `data/mock_reviews.json` at `POST /api/review`. The request contains the scenario identifier. Practice drafts and the countdown stay in the browser. The review verdict, pros, cons, and evidence all belong to the fictional example.
 
 ## Scenario files
 
