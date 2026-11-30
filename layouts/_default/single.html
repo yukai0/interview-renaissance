@@ -10,6 +10,7 @@
     <p class="eyebrow">{{ .Params.track }} · {{ .Params.duration }}</p>
     <h1>{{ .Title }}</h1>
     <p>{{ .Description }}</p>
+    <p>This is a demo page. You can preview what the employer would see without submitting any work.</p>
   </div>
   <p id="practice-status" class="practice-status" role="status" aria-live="polite"></p>
   <div id="candidate-view">
@@ -31,17 +32,18 @@
       <div class="practice-board">
         <div class="practice-start" id="ready">
           <h2>Start when you’re ready</h2>
-          <p>Begin to download the starter ZIP and start the {{ $minutes }}-minute timer. Work in your own editor or in the canvas, then submit your work and verification notes.</p>
+          <p>Begin to download the starter ZIP and start the {{ $minutes }}-minute timer. You can practice in your own editor or use the optional canvas.</p>
           <div class="practice-start-actions">
             <button type="button" class="button primary begin-button" id="begin" disabled>Begin</button>
             <button type="button" class="button secondary" id="preview-review" disabled>View mock review</button>
           </div>
-          <noscript><p>Enable JavaScript for the timer and submission. You can still download the starter files below.</p></noscript>
+          <noscript><p>Enable JavaScript for the timer and employer view. You can download the starter files below.</p></noscript>
         </div>
         <form id="submission" class="practice-form" hidden>
           <div class="practice-canvas-title"><h2>Work canvas</h2><a class="button secondary" id="starter-download" href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></div>
-          <label for="work">Solution or working notes</label>
-          <textarea id="work" rows="12" maxlength="16000" placeholder="Write your solution here or attach your completed files below."></textarea>
+          <p id="canvas-note" class="practice-footnote">You can leave the work canvas and all other fields blank.</p>
+          <label for="work">Solution or working notes <span>(optional)</span></label>
+          <textarea id="work" rows="12" maxlength="16000" aria-describedby="canvas-note" placeholder="Use this space if you want to practice."></textarea>
           <div class="practice-fields">
             <div>
               <label for="artifact">Choose a practice attachment <span>(optional)</span></label>
@@ -53,8 +55,7 @@
               <textarea id="evidence" rows="4" maxlength="4000" placeholder="Describe what changed, what you verified, and any limitations."></textarea>
             </div>
           </div>
-          <p class="practice-footnote">Finishing opens the fictional candidate review. Your practice text and files stay in this browser.</p>
-          <button type="submit" class="button primary">Finish and view mock review</button>
+          <button type="submit" class="button primary">See employer view</button>
         </form>
         <noscript><p><a href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></p></noscript>
       </div>

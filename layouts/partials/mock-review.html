@@ -2,7 +2,7 @@
 <section id="employer-view" class="employer-view" aria-labelledby="employer-heading" hidden>
   <p class="review-label review-label--mock">Mock evaluation · Fictional candidate</p>
   <h2 id="employer-heading" tabindex="-1">Submission review</h2>
-  <p class="review-intro">This review uses a fixed AI-assisted example for this scenario. Your practice work is separate.</p>
+  <p class="review-intro">This is what the employer would see. The review uses a fictional AI-assisted submission for this demo.</p>
 
   <section class="review-verdict review-verdict--{{ $review.tone }}" aria-labelledby="review-verdict">
     <p class="review-label">Final verdict</p>
@@ -51,5 +51,5 @@
     <h3 id="review-next-title">What to ask next</h3>
     <p>{{ $review.next_step }}</p>
   </section>
-  <button type="button" class="button secondary" id="restart">Back to practice</button>
+  <button type="button" class="button secondary" id="back-to-practice">Go back</button>
 </section>

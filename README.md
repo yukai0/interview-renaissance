@@ -1,6 +1,6 @@
 # Patchwork
 
-Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates the homepage and four practice workspaces. Open a scenario card and choose **Try this scenario** to start a timed attempt, download its starter ZIP, and submit work for an employer preview.
+Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates the homepage and four practice workspaces. Open a scenario card and choose **Try this scenario** to start a timed practice attempt, download its starter ZIP, or open the mock employer view with the canvas blank.
 
 ## Preview locally
 

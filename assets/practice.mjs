@@ -9,7 +9,7 @@ const clock = element('clock');
 const status = element('practice-status');
 const begin = element('begin');
 const preview = element('preview-review');
-const restart = element('restart');
+const backToPractice = element('back-to-practice');
 const timerText = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
 function restoreAttempt() {
@@ -80,7 +80,6 @@ function renderReview(moveFocus = false) {
   clearInterval(interval);
   element('candidate-view').hidden = true;
   element('employer-view').hidden = false;
-  restart.textContent = attempt?.completed ? 'Start a new attempt' : 'Back to practice';
   if (moveFocus) element('employer-heading').focus();
 }
 
@@ -141,16 +140,14 @@ form.addEventListener('submit', (event) => {
   if (attempt && !attempt.completed) void openReview(true);
 });
 
-restart.addEventListener('click', () => {
-  const completed = attempt?.completed;
+backToPractice.addEventListener('click', () => {
   status.textContent = '';
-  if (completed) {
-    attempt = null;
-    element('artifact').value = '';
+  if (attempt?.completed) {
+    attempt.completed = false;
     save();
   }
   sessionView();
-  (completed ? begin : preview).focus();
+  (attempt ? submit : preview).focus();
 });
 
 if (attempt?.completed) renderReview();
