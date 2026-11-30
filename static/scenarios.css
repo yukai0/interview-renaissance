@@ -14,14 +14,12 @@
 .scenario-outcome p { margin: .1rem 0 0; }
 .scenario-layout { display: grid; grid-template-columns: minmax(215px, 275px) minmax(0, 720px); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
 .scenario-sidebar { background: #eef1e9; border: 1px solid var(--line); padding: 1.3rem; }
-.scenario-sidebar h2 { margin-bottom: .9rem; font-size: 1.2rem; }
-.scenario-sidebar h3 { font-size: 1rem; margin-bottom: .5rem; }
 .scenario-sidebar p:last-child, .scenario-sidebar ul:last-child { margin-bottom: 0; }
 .scenario-sidebar ul { padding-left: 1.1rem; }
 .scenario-sidebar a, .breadcrumb, .scenario-content a { color: var(--blue); }
 .breadcrumb { display: inline-block; margin-bottom: 1.6rem; font-weight: 700; }
-.scenario-content h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -.035em; margin: 2.2rem 0 .7rem; }
-.scenario-content h2:first-child { margin-top: 0; }
+.scenario-content :is(h2, h4) { font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -.035em; margin: 2.2rem 0 .7rem; }
+.scenario-content :is(h2, h4):first-child { margin-top: 0; }
 .scenario-content h3 { font-size: 1.15rem; }
 .scenario-content li + li { margin-top: .4rem; }
 .scenario-content pre { max-width: 100%; overflow-x: auto; background: #edf0e9; padding: 1rem; }
@@ -31,6 +29,21 @@
 .worked-example summary::after { right: 1rem; top: .67rem; }
 .worked-example-content { border-top: 1px solid var(--line); padding: 1.15rem; }
 .worked-example-content p:last-child, .worked-example-content ul:last-child { margin-bottom: 0; }
+.preview-list a { text-underline-offset: .2em; }
+.preview-list a:hover { color: var(--blue); }
+.home-scenarios { background: #e9ede5; }
+.home-scenario-list { display: grid; gap: 1rem; }
+.home-scenario { background: var(--white); border: 1px solid var(--line); scroll-margin-top: 1rem; }
+.home-scenario:target { border-color: var(--blue); }
+.home-scenario-summary { padding: 1.35rem 3.75rem 1.35rem clamp(1rem, 3vw, 2rem); }
+.home-scenario-summary:hover { background: #f4f6f0; }
+.home-scenario-summary::after { top: 1.25rem; right: 1.5rem; }
+.home-scenario-summary h3 { margin: 0; }
+.home-scenario-summary span { display: block; }
+.home-scenario-meta { font: 700 .72rem/1.5 var(--mono); color: var(--blue); }
+.home-scenario-title { font-size: clamp(1.35rem, 2.25vw, 1.9rem); line-height: 1.15; letter-spacing: -.035em; margin-top: .4rem; }
+.home-scenario-description { font-size: .98rem; font-weight: 400; color: var(--muted); margin-top: .55rem; }
+.home-scenario-body { border-top: 1px solid var(--line); padding: clamp(1rem, 3vw, 2rem); gap: clamp(1.5rem, 4vw, 3.5rem); }
 @media (max-width: 700px) {
   .scenario-grid, .scenario-layout { grid-template-columns: minmax(0, 1fr); }
 }

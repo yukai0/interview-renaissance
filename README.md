@@ -1,6 +1,6 @@
 # Patchwork
 
-Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates HTML and CSS from shared templates and Markdown. The site uses native disclosures for its sample walkthrough and worked answers. Candidates use their own tools and timer and run the downloadable engineering exercises locally.
+Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates HTML and CSS from shared templates and Markdown. All four scenarios and their worked answers can be opened on the homepage using native disclosures. Candidates use their own tools and timer and run the downloadable engineering exercises locally.
 
 ## Preview locally
 
@@ -11,7 +11,7 @@ hugo --baseURL http://localhost:8000/
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Visit [localhost:8000](http://localhost:8000/) or [the scenario library](http://localhost:8000/demo/). Press **Ctrl+C** to stop the server. Rerun Hugo after editing or use `hugo server --baseURL http://localhost:1313/ --disableLiveReload` for continuous rebuilds without an injected script.
+Visit [the homepage scenarios](http://localhost:8000/#scenarios). Press **Ctrl+C** to stop the server. Rerun Hugo after editing or use `hugo server --baseURL http://localhost:1313/ --disableLiveReload` for continuous rebuilds without an injected script.
 
 ## Scenario files
 
@@ -28,4 +28,4 @@ The repository previously published the root of `main` directly. That deployment
 2. Commit the Hugo source and workflow in a checkout of the GitHub repository and push to `main`. When replacing the old source, remove its root `index.html`, `styles.css`, `favicon.svg`, and `script.js`. The generated `public/` directory is ignored.
 3. Open **Actions → Deploy Patchwork to GitHub Pages** and wait for the workflow to succeed. Use **Run workflow** on `main` to retry manually. Subsequent pushes to `main` rebuild and publish automatically.
 
-The workflow passes the Pages URL to Hugo so assets, links, scenario routes, and the custom 404 page work below the repository prefix. After deployment, open [the hosted scenario library](https://yukai0.github.io/interview-renaissance/demo/). See the [Hugo deployment guide](https://gohugo.io/host-and-deploy/deploy-to-github-pages/) and [GitHub Pages 404 guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites).
+The workflow passes the Pages URL to Hugo so assets, links, scenario routes, and the custom 404 page work below the repository prefix. After deployment, open [the hosted homepage scenarios](https://yukai0.github.io/interview-renaissance/#scenarios). See the [Hugo deployment guide](https://gohugo.io/host-and-deploy/deploy-to-github-pages/) and [GitHub Pages 404 guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites).

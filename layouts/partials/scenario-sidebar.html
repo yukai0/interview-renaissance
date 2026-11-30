@@ -1,0 +1,11 @@
+<aside class="scenario-sidebar" aria-label="Scenario reference">
+  <p><strong>Deliverable</strong><br>{{ .Params.deliverable }}</p>
+  {{ with .Params.baseline }}<p><strong>Reference</strong><br>{{ . }}</p>{{ end }}
+  <p><strong>AI policy</strong><br>Use your preferred tools. Verify the result and explain your decisions.</p>
+  {{ with .Params.downloads }}
+    <p><strong>Scenario files</strong></p>
+    <ul>
+      {{ range . }}<li><a href="{{ .path | relURL }}" download>{{ .label }}</a></li>{{ end }}
+    </ul>
+  {{ end }}
+</aside>

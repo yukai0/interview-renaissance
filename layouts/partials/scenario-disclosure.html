@@ -1,0 +1,17 @@
+{{ $id := .File.ContentBaseName }}
+<details class="home-scenario" id="{{ $id }}">
+  <summary class="home-scenario-summary">
+    <h3>
+      <span class="home-scenario-meta">{{ .Params.track }} · {{ .Params.duration }} suggested</span>
+      <span class="home-scenario-title">{{ .Title }}</span>
+      <span class="home-scenario-description">{{ .Description }}</span>
+    </h3>
+  </summary>
+  <div class="home-scenario-body scenario-layout">
+    {{ partial "scenario-sidebar.html" . }}
+    <div class="scenario-content">
+      {{/* Namespace Markdown IDs and nest its section headings under the scenario title. */}}
+      {{ .Content | replaceRE `<h2 id="([^"]+)">` (printf `<h4 id="%s-${1}">` $id) | replaceRE `</h2>` "</h4>" | safeHTML }}
+    </div>
+  </div>
+</details>
