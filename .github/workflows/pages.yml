@@ -27,6 +27,14 @@ jobs:
       - name: Read Pages configuration
         id: pages
         uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Build the browser editor
+        run: |
+          npm ci
+          npm run build:editor
       - name: Install Hugo
         run: |
           archive="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
@@ -51,6 +59,9 @@ jobs:
           test -s public/demo/recover-a-program/index.html
           test -s public/404.html
           compgen -G 'public/practice.*.mjs' >/dev/null
+          test -s public/editor/workspace.mjs
+          test -s public/editor/workspace.css
+          test -s public/editor/typescript.worker.mjs
           for bundle in activity-feed billing-export program-proposal program-recovery; do
             test -s "public/downloads/$bundle.zip"
           done

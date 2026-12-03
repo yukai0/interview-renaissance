@@ -14,6 +14,13 @@ const backToPractice = element('back-to-practice');
 const work = element('work');
 const evidence = element('evidence');
 const file = element('artifact');
+const projectFile = element('project-file');
+const editorHost = element('monaco-editor');
+const fallbackEditor = element('editor-fallback');
+const editorStatus = element('editor-status');
+const starterFiles = new Map([...element('project-starter').content.querySelectorAll('[data-path]')].map((node) => [
+  node.dataset.path, { language: node.dataset.language, text: node.textContent }
+]));
 const mockButtons = [...page.querySelectorAll('[data-open-mock]')];
 const restartButtons = [...page.querySelectorAll('[data-restart]')];
 const actionButtons = [begin, submit, backToPractice, ...mockButtons, ...restartButtons];
@@ -41,6 +48,8 @@ let interval;
 let loading = false;
 let mockTrigger;
 let attachmentUrl;
+let workspace;
+let editorModule;
 
 function save(nextAttempt = attempt) {
   try {
@@ -76,6 +85,49 @@ function tick() {
   }
 }
 
+function showFile() {
+  const path = projectFile.value;
+  const starter = starterFiles.get(path);
+  const text = attempt?.files?.[path] ?? starter.text;
+  if (workspace) workspace.show(path, text, starter.language);
+  else {
+    fallbackEditor.value = text;
+    fallbackEditor.setAttribute('aria-label', 'Project editor: ' + path);
+  }
+}
+
+function saveEdit(path, text) {
+  if (!attempt || attempt.submission || !starterFiles.has(path)) return;
+  const edits = attempt.files ??= {};
+  if (text === starterFiles.get(path).text) delete edits[path];
+  else edits[path] = text;
+  save();
+}
+
+async function enhanceEditor() {
+  const startedAt = attempt.startedAt;
+  try {
+    editorModule ??= import(page.dataset.editorModule);
+    const { createWorkspace } = await editorModule;
+    if (workspace || attempt?.startedAt !== startedAt || attempt.submission ||
+        element('candidate-view').hidden) return;
+    const focusedFallback = document.activeElement === fallbackEditor;
+    editorHost.hidden = false;
+    workspace = createWorkspace(editorHost, saveEdit);
+    showFile();
+    workspace.setReadOnly(fallbackEditor.readOnly);
+    fallbackEditor.hidden = true;
+    if (focusedFallback) workspace.focus();
+    editorStatus.textContent = 'Monaco Editor · Edits save in this browser. To Tab out, press Ctrl+M (Ctrl+Shift+M on Mac) first.';
+  } catch {
+    workspace?.dispose();
+    workspace = undefined;
+    editorHost.hidden = true;
+    fallbackEditor.hidden = false;
+    editorStatus.textContent = 'Basic editor · Edits save in this browser.';
+  }
+}
+
 function showCandidate() {
   setView('candidate');
   element('ready').hidden = !!attempt;
@@ -86,6 +138,10 @@ function showCandidate() {
   work.value = attempt?.work ?? '';
   evidence.value = attempt?.evidence ?? '';
   if (attempt) {
+    projectFile.value = starterFiles.has(attempt.activeFile) ? attempt.activeFile : starterFiles.keys().next().value;
+    showFile();
+    if (workspace) workspace.layout();
+    else void enhanceEditor();
     interval = setInterval(tick, 250);
     tick();
   }
@@ -100,6 +156,16 @@ function showReceipt() {
   element('receipt-work').hidden = !submission.work;
   element('receipt-evidence').textContent = submission.evidence;
   element('receipt-handoff').hidden = !submission.evidence;
+  const submittedFiles = Object.entries(submission.files ?? {});
+  element('receipt-files').replaceChildren(...submittedFiles.map(([path, text]) => {
+    const details = document.createElement('details');
+    const title = document.createElement('summary');
+    const contents = document.createElement('pre');
+    title.textContent = path;
+    contents.textContent = text || '(Empty file)';
+    details.append(title, contents);
+    return details;
+  }));
 
   const link = element('receipt-attachment');
   link.hidden = !submission.attachment;
@@ -172,9 +238,16 @@ begin.addEventListener('click', () => {
   status.textContent = '';
   save();
   showCandidate();
-  element('starter-download').click();
-  work.focus();
+  projectFile.focus();
 });
+
+projectFile.addEventListener('change', () => {
+  if (!attempt || attempt.submission) return;
+  attempt.activeFile = projectFile.value;
+  showFile();
+  save();
+});
+fallbackEditor.addEventListener('input', () => saveEdit(projectFile.value, fallbackEditor.value));
 
 for (const button of mockButtons) {
   button.addEventListener('click', () => openReview(button));
@@ -194,19 +267,24 @@ form.addEventListener('submit', async (event) => {
   const solution = work.value.trim();
   const handoff = evidence.value.trim();
   const attachment = file.files[0];
-  if (!solution && !attachment) {
-    status.textContent = 'Add your solution or an attachment to submit. You can see the mock review with the canvas blank.';
+  const editedFiles = { ...attempt.files };
+  if (!Object.keys(editedFiles).length && !solution && !attachment) {
+    status.textContent = 'Edit a project file, add notes, or attach a file to submit. The mock review is available without submitting.';
     work.focus();
     return;
   }
 
   const submittedAt = Date.now();
   setBusy(true);
-  work.readOnly = evidence.readOnly = file.disabled = true;
+  work.readOnly = evidence.readOnly = file.disabled = projectFile.disabled = fallbackEditor.readOnly = true;
+  workspace?.setReadOnly(true);
   status.textContent = '';
   try {
     const savedAttachment = await readAttachment(attachment);
-    const nextAttempt = { ...attempt, submission: { submittedAt, work: solution, evidence: handoff, attachment: savedAttachment } };
+    const nextAttempt = {
+      startedAt: attempt.startedAt,
+      submission: { submittedAt, work: solution, evidence: handoff, attachment: savedAttachment, files: editedFiles }
+    };
     if (save(nextAttempt)) {
       attempt = nextAttempt;
       showReceipt();
@@ -216,7 +294,8 @@ form.addEventListener('submit', async (event) => {
     status.textContent = error.message || 'Could not save your submission. Try again.';
   } finally {
     setBusy(false);
-    work.readOnly = evidence.readOnly = file.disabled = false;
+    work.readOnly = evidence.readOnly = file.disabled = projectFile.disabled = fallbackEditor.readOnly = false;
+    workspace?.setReadOnly(false);
   }
 });
 
@@ -234,6 +313,11 @@ for (const button of restartButtons) {
     if (attachmentUrl) URL.revokeObjectURL(attachmentUrl);
     attachmentUrl = null;
     file.value = '';
+    workspace?.dispose();
+    workspace = undefined;
+    editorHost.hidden = true;
+    fallbackEditor.hidden = false;
+    editorStatus.textContent = 'Edits save in this browser.';
     showCandidate();
     begin.focus();
   });

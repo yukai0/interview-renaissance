@@ -1,0 +1,13 @@
+{
+  "name": "patchwork-site",
+  "private": true,
+  "scripts": {
+    "build:editor": "node scripts/build-editor.mjs"
+  },
+  "dependencies": {
+    "monaco-editor": "0.58.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

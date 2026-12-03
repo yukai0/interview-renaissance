@@ -1,19 +1,21 @@
 # Patchwork
 
-Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates the homepage and four practice workspaces. Open a scenario card and choose **Try this scenario** to start a timed practice attempt, download its starter ZIP, or open the mock employer view with the canvas blank.
+Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates the homepage and four practice workspaces. **Begin** starts the timer and opens each scenario’s files in Monaco Editor, the editor behind VS Code. You can switch files, edit, and submit from the browser. **Download starter ZIP** is optional. To run the provided tests and benchmark, use a local environment.
 
 ## Preview locally
 
-Install [Hugo](https://gohugo.io/installation/). The deployment workflow uses Hugo 0.147.9. From the project root:
+Install [Hugo](https://gohugo.io/installation/) and Node.js 22 or newer. The deployment workflow uses Hugo 0.147.9. From the project root:
 
 ```sh
+npm ci
+npm run build:editor
 hugo --baseURL http://localhost:8000/
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
 Visit [the homepage scenarios](http://localhost:8000/#scenarios). Press **Ctrl+C** to stop the server. Rerun Hugo after editing or use `hugo server --baseURL http://localhost:1313/ --disableLiveReload` for continuous rebuilds without an injected script.
 
-**Submit** saves the current practice work and optional file in your browser and stops the timer. **See mock review** opens a separate fictional AI-assisted example, including with the canvas blank. **Restart** clears the current scenario attempt and returns to **Begin**. To serve the mock examples through the local demo backend, use Node.js 22 or newer:
+**Submit** saves changed project files, notes, and any optional attachment in your browser and stops the timer. **See mock review** opens a separate fictional AI-assisted example without requiring a submission. **Restart** restores the starter files and returns to **Begin**. To serve the mock examples through the local demo backend, build the editor as above and run:
 
 ```sh
 hugo --config hugo.toml,hugo.backend.toml --baseURL http://localhost:8000/
@@ -25,6 +27,7 @@ Open [localhost:8000](http://localhost:8000/#scenarios). The loopback server ser
 ## Scenario files
 
 - Edit the four scenario briefs in `content/demo/`.
+- The in-browser file list for each scenario is in `data/practice_projects.json`. Hugo reads the listed starter files from their source folders. The editor bundle and workers are built into `static/editor/` and served from the site’s own origin.
 - Edit the activity feed starter, checks, and benchmark in `examples/activity-feed/`. Run `npm test` and `npm run benchmark` there using Node.js. Refresh the published starter archive after changes with `python3 -m zipfile -c static/downloads/activity-feed.zip examples/activity-feed/*`.
 - The billing export exercise and program management worksheets live in `static/downloads/`. The billing starter intentionally fails one acceptance check; the task is to make the full suite pass.
 - See [the portal plan](docs/portal-plan.md) for a possible future hosted workflow.

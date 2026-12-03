@@ -10,6 +10,7 @@ const localHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+  '.ttf': 'font/ttf', '.woff2': 'font/woff2',
   '.zip': 'application/zip', '.md': 'text/plain; charset=utf-8',
   '.py': 'text/plain; charset=utf-8'
 };

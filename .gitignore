@@ -1,4 +1,6 @@
 /public/
+/node_modules/
+/static/editor/
 /resources/_gen/
 /.hugo_build.lock
 __pycache__/

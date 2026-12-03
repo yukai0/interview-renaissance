@@ -1,0 +1,30 @@
+{
+  "beat-the-baseline": {
+    "folder": "examples/activity-feed/",
+    "files": [
+      { "path": "src/buildFeed.js", "language": "javascript" },
+      { "path": "src/formatFeedItem.js", "language": "javascript" },
+      { "path": "tests/buildFeed.test.js", "language": "javascript" },
+      { "path": "fixtures/sampleEvents.js", "language": "javascript" },
+      { "path": "fixtures/sampleProfiles.js", "language": "javascript" },
+      { "path": "scripts/benchmark.js", "language": "javascript" },
+      { "path": "package.json", "language": "json" },
+      { "path": "README.md", "language": "markdown" }
+    ]
+  },
+  "ship-the-fix": {
+    "folder": "static/downloads/project-issue/",
+    "files": [
+      { "path": "billing_export.py", "language": "python" },
+      { "path": "test_billing_export.py", "language": "python" }
+    ]
+  },
+  "launch-a-program": {
+    "folder": "static/downloads/",
+    "files": [{ "path": "program-proposal.md", "language": "markdown" }]
+  },
+  "recover-a-program": {
+    "folder": "static/downloads/",
+    "files": [{ "path": "program-recovery.md", "language": "markdown" }]
+  }
+}

@@ -4,7 +4,9 @@
 {{ $minutes := int (index (split .Params.duration " ") 0) }}
 {{ $workedExampleStart := `<details class="worked-example">` }}
 {{ $taskParts := split .Content $workedExampleStart }}
-<main id="main" class="practice wrap" data-scenario="{{ $slug }}" data-duration="{{ $minutes }}"{{ if site.Params.practiceBackend }} data-review-api="{{ "api/review" | relURL }}"{{ end }}>
+{{ $project := index site.Data.practice_projects $slug }}
+{{ $starter := printf "downloads/%s" (index $bundles $slug) | relURL }}
+<main id="main" class="practice wrap" data-scenario="{{ $slug }}" data-duration="{{ $minutes }}" data-editor-module="{{ "editor/workspace.mjs" | relURL }}"{{ if site.Params.practiceBackend }} data-review-api="{{ "api/review" | relURL }}"{{ end }}>
   <a class="breadcrumb" href="{{ "" | relURL }}#{{ $slug }}">All scenarios</a>
   <div class="practice-heading">
     <p class="eyebrow">{{ .Params.track }} · {{ .Params.duration }}</p>
@@ -32,16 +34,33 @@
       <div class="practice-board">
         <div class="practice-start" id="ready">
           <h2>Start when you’re ready</h2>
-          <p>Begin to download the starter ZIP and start the {{ $minutes }}-minute timer. You can practice in your own editor or use the optional canvas.</p>
+          <p>Begin to open the project editor and start the {{ $minutes }}-minute timer. Download the starter ZIP if you’d prefer to work in your own editor.</p>
           <div class="practice-start-actions">
             <button type="button" class="button primary begin-button" id="begin" disabled>Begin</button>
             <button type="button" class="button secondary" id="preview-review" data-open-mock disabled>See mock review</button>
+            <a class="button secondary" href="{{ $starter }}" download>Download starter ZIP</a>
           </div>
-          <noscript><p>Enable JavaScript for the timer and employer view. You can download the starter files below.</p></noscript>
+          <noscript><p>Enable JavaScript to use the editor, timer, and employer view.</p></noscript>
         </div>
         <form id="submission" class="practice-form" hidden>
-          <div class="practice-canvas-title"><h2>Work canvas</h2><a class="button secondary" id="starter-download" href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></div>
-          <p id="canvas-note" class="practice-footnote">Leave the canvas blank to see the mock review. To submit practice work, enter your solution or attach a file.</p>
+          <div class="practice-canvas-title"><h2>Project workspace</h2><a class="button secondary" href="{{ $starter }}" download>Download starter ZIP</a></div>
+          <div class="project-editor">
+            <div class="project-editor-bar">
+              <label for="project-file">Project files</label>
+              <select id="project-file">
+                {{ range $project.files }}<option value="{{ .path }}">{{ .path }}</option>{{ end }}
+              </select>
+            </div>
+            <div id="monaco-editor" class="monaco-host" hidden></div>
+            <textarea id="editor-fallback" class="editor-fallback" aria-label="Project editor" spellcheck="false" autocapitalize="off" rows="18"></textarea>
+            <p id="editor-status" class="editor-status" role="status">Edits save in this browser.</p>
+          </div>
+          <template id="project-starter">
+            {{ range $project.files }}
+              <pre data-path="{{ .path }}" data-language="{{ .language }}">{{ readFile (printf "%s%s" $project.folder .path) }}</pre>
+            {{ end }}
+          </template>
+          <p id="canvas-note" class="practice-footnote">Submit your file edits, notes, or an attachment. You can open the mock review without doing any work.</p>
           <label for="work">Solution or working notes <span>(optional)</span></label>
           <textarea id="work" rows="12" maxlength="16000" aria-describedby="canvas-note" placeholder="Use this space if you want to practice."></textarea>
           <div class="practice-fields">
@@ -61,7 +80,6 @@
             <button type="button" class="button secondary practice-restart" data-restart>Restart</button>
           </div>
         </form>
-        <noscript><p><a href="{{ printf "downloads/%s" (index $bundles $slug) | relURL }}" download>Download starter ZIP</a></p></noscript>
       </div>
     </div>
     <p class="practice-footnote">Use any editor or AI tool you prefer. The timer follows this attempt across refreshes. You can submit after it runs out.</p>
@@ -73,6 +91,7 @@
     <p><strong>Time used</strong> <span id="receipt-time"></span></p>
     <section class="review-work" aria-labelledby="receipt-work-title">
       <h3 id="receipt-work-title">Submitted work</h3>
+      <div id="receipt-files"></div>
       <pre id="receipt-work" hidden></pre>
       <a id="receipt-attachment" download hidden></a>
       <div id="receipt-handoff" hidden>
@@ -88,5 +107,6 @@
   {{ partial "mock-review.html" . }}
 </main>
 <link rel="stylesheet" href="{{ (resources.Get "practice.css" | fingerprint).RelPermalink }}">
+<link rel="stylesheet" href="{{ "editor/workspace.css" | relURL }}">
 <script type="module" src="{{ (resources.Get "practice.mjs" | fingerprint).RelPermalink }}"></script>
 {{ end }}

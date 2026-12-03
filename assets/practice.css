@@ -52,6 +52,18 @@
 .begin-button { min-width: min(100%, 190px); padding: 1.05rem 1.5rem; font-size: 1.15rem; }
 .practice button:disabled { opacity: .55; cursor: wait; }
 .practice-canvas-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.practice-board { min-width: 0; }
+.project-editor { min-width: 0; border: 1px solid #b2bdcf; border-radius: 9px; overflow: hidden; background: #fff; }
+.project-editor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .65rem .8rem; background: #202935; color: #fff; }
+.project-editor-bar label { margin: 0; font-size: .88rem; }
+.project-editor-bar select { max-width: 100%; padding: .35rem .5rem; border: 1px solid #74829c; border-radius: 4px; background: #303d4f; color: #fff; font: .82rem var(--mono); }
+.project-editor-bar select:focus-visible { outline: 3px solid #a8baff; outline-offset: 2px; }
+.monaco-host, .editor-fallback { width: 100%; height: clamp(20rem, 52vh, 35rem); }
+.practice-form .editor-fallback { border: 0; border-radius: 0; background: white; }
+.editor-status { margin: 0; padding: .45rem .8rem; border-top: 1px solid #d3dced; background: #eef2f9; color: #344363; font-size: .8rem; }
+#receipt-files details { margin-bottom: .6rem; }
+#receipt-files summary { overflow-wrap: anywhere; padding-block: .7rem; }
+#receipt-files pre { margin-bottom: .8rem; }
 .practice-form { display: grid; gap: .8rem; }
 .practice-form label { display: block; margin-bottom: .35rem; font-weight: 700; }
 .practice-form label span, .practice-form small { font-weight: 400; color: var(--muted); }
