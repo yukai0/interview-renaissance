@@ -86,7 +86,7 @@ function setBusy(busy) {
 
 function setView(name) {
   clearInterval(interval);
-  document.body.dataset.practiceMode = name === 'candidate' && attempt ? 'active' : '';
+  page.dataset.practiceMode = name === 'candidate' && attempt ? 'active' : '';
   for (const view of ['candidate', 'receipt', 'employer']) element(`${view}-view`).hidden = view !== name;
 }
 
