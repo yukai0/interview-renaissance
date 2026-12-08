@@ -5,7 +5,7 @@ const key = `patchwork-practice-v2:${scenario}`;
 const maxAttachmentBytes = 512 * 1024;
 const element = (id) => document.getElementById(id);
 const form = element('submission');
-const submit = form.querySelector('button[type="submit"]');
+const submit = page.querySelector('button[form="submission"]');
 const clock = element('clock');
 const status = element('practice-status');
 const begin = element('begin');
@@ -15,6 +15,8 @@ const work = element('work');
 const evidence = element('evidence');
 const file = element('artifact');
 const projectFile = element('project-file');
+const fileButtons = [...page.querySelectorAll('[data-project-file]')];
+const panelButtons = [...page.querySelectorAll('[data-workspace-panel]')];
 const editorHost = element('monaco-editor');
 const fallbackEditor = element('editor-fallback');
 const editorStatus = element('editor-status');
@@ -50,6 +52,20 @@ let mockTrigger;
 let attachmentUrl;
 let workspace;
 let editorModule;
+let activePanel = 'editor';
+const compactWorkspace = matchMedia('(max-width: 760px)');
+
+function selectPanel(panel) {
+  activePanel = panel;
+  page.dataset.panel = panel;
+  for (const button of panelButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.workspacePanel === panel));
+  }
+  if (panel === 'editor') {
+    if (workspace) workspace.layout();
+    else if (attempt && !attempt.submission) void enhanceEditor();
+  }
+}
 
 function save(nextAttempt = attempt) {
   try {
@@ -65,10 +81,12 @@ function save(nextAttempt = attempt) {
 function setBusy(busy) {
   loading = busy;
   for (const button of actionButtons) button.disabled = busy;
+  for (const button of fileButtons) button.disabled = busy;
 }
 
 function setView(name) {
   clearInterval(interval);
+  document.body.dataset.practiceMode = name === 'candidate' && attempt ? 'active' : '';
   for (const view of ['candidate', 'receipt', 'employer']) element(`${view}-view`).hidden = view !== name;
 }
 
@@ -89,6 +107,9 @@ function showFile() {
   const path = projectFile.value;
   const starter = starterFiles.get(path);
   const text = attempt?.files?.[path] ?? starter.text;
+  element('current-file').textContent = path;
+  element('current-language').textContent = { javascript: 'JavaScript', python: 'Python', markdown: 'Markdown', json: 'JSON' }[starter.language];
+  for (const button of fileButtons) button.setAttribute('aria-pressed', String(button.dataset.projectFile === path));
   if (workspace) workspace.show(path, text, starter.language);
   else {
     fallbackEditor.value = text;
@@ -96,11 +117,19 @@ function showFile() {
   }
 }
 
+function showChangeCount() {
+  const changes = attempt?.files ?? {};
+  const count = Object.keys(changes).length;
+  element('workspace-changes').textContent = `${count} ${count === 1 ? 'file' : 'files'} changed`;
+  for (const button of fileButtons) button.classList.toggle('is-edited', Object.hasOwn(changes, button.dataset.projectFile));
+}
+
 function saveEdit(path, text) {
   if (!attempt || attempt.submission || !starterFiles.has(path)) return;
   const edits = attempt.files ??= {};
   if (text === starterFiles.get(path).text) delete edits[path];
   else edits[path] = text;
+  showChangeCount();
   save();
 }
 
@@ -110,7 +139,7 @@ async function enhanceEditor() {
     editorModule ??= import(page.dataset.editorModule);
     const { createWorkspace } = await editorModule;
     if (workspace || attempt?.startedAt !== startedAt || attempt.submission ||
-        element('candidate-view').hidden) return;
+        element('candidate-view').hidden || activePanel !== 'editor') return;
     const focusedFallback = document.activeElement === fallbackEditor;
     editorHost.hidden = false;
     workspace = createWorkspace(editorHost, saveEdit);
@@ -140,8 +169,8 @@ function showCandidate() {
   if (attempt) {
     projectFile.value = starterFiles.has(attempt.activeFile) ? attempt.activeFile : starterFiles.keys().next().value;
     showFile();
-    if (workspace) workspace.layout();
-    else void enhanceEditor();
+    showChangeCount();
+    selectPanel(activePanel === 'task' && !compactWorkspace.matches ? 'editor' : activePanel);
     interval = setInterval(tick, 250);
     tick();
   }
@@ -235,17 +264,28 @@ function readAttachment(attachment) {
 
 begin.addEventListener('click', () => {
   attempt = { startedAt: Date.now(), work: '', evidence: '' };
+  activePanel = 'editor';
   status.textContent = '';
   save();
+  page.querySelector('.practice-task').open = true;
   showCandidate();
-  projectFile.focus();
+  const activeFileButton = fileButtons.find((button) => button.dataset.projectFile === projectFile.value);
+  (activeFileButton?.offsetWidth ? activeFileButton : projectFile).focus();
 });
 
-projectFile.addEventListener('change', () => {
+function selectFile(path) {
   if (!attempt || attempt.submission) return;
-  attempt.activeFile = projectFile.value;
+  projectFile.value = path;
+  attempt.activeFile = path;
   showFile();
   save();
+}
+projectFile.addEventListener('change', () => selectFile(projectFile.value));
+for (const button of fileButtons) button.addEventListener('click', () => selectFile(button.dataset.projectFile));
+for (const button of panelButtons) button.addEventListener('click', () => selectPanel(button.dataset.workspacePanel));
+compactWorkspace.addEventListener('change', (event) => {
+  if (!event.matches && activePanel === 'task' && attempt && !attempt.submission &&
+      !element('candidate-view').hidden) selectPanel('editor');
 });
 fallbackEditor.addEventListener('input', () => saveEdit(projectFile.value, fallbackEditor.value));
 
@@ -269,6 +309,7 @@ form.addEventListener('submit', async (event) => {
   const attachment = file.files[0];
   const editedFiles = { ...attempt.files };
   if (!Object.keys(editedFiles).length && !solution && !attachment) {
+    selectPanel('submission');
     status.textContent = 'Edit a project file, add notes, or attach a file to submit. The mock review is available without submitting.';
     work.focus();
     return;
@@ -313,6 +354,8 @@ for (const button of restartButtons) {
     if (attachmentUrl) URL.revokeObjectURL(attachmentUrl);
     attachmentUrl = null;
     file.value = '';
+    activePanel = 'editor';
+    page.querySelector('.practice-task').open = false;
     workspace?.dispose();
     workspace = undefined;
     editorHost.hidden = true;
@@ -324,4 +367,5 @@ for (const button of restartButtons) {
 }
 
 setBusy(false);
+if (attempt && !attempt.submission) page.querySelector('.practice-task').open = true;
 showPractice();

@@ -17,11 +17,21 @@
   <p id="practice-status" class="practice-status" role="status" aria-live="polite"></p>
   <div id="candidate-view">
     <div class="practice-toolbar">
-      <div><strong>Candidate workspace</strong><span class="practice-phase" id="phase">Ready to begin</span></div>
-      <div class="practice-time" id="clock" role="timer" aria-label="Time remaining">{{ printf "%02d:00" $minutes }}</div>
+      <div class="practice-toolbar-context">
+        <a class="workspace-exit" href="{{ "" | relURL }}#{{ $slug }}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Scenarios</a>
+        <div class="workspace-title">
+          <strong class="workspace-default-title">Candidate workspace</strong>
+          <strong class="workspace-active-title">{{ .Title }}</strong>
+          <span class="practice-phase" id="phase">Ready to begin</span>
+        </div>
+      </div>
+      <div class="practice-toolbar-actions">
+        <div class="workspace-timer"><span aria-hidden="true">Time left</span><div class="practice-time" id="clock" role="timer" aria-label="Time remaining">{{ printf "%02d:00" $minutes }}</div></div>
+        <button type="submit" class="button primary workspace-submit" form="submission">Submit</button>
+      </div>
     </div>
     <div class="practice-layout">
-      <aside class="practice-brief" aria-label="Task brief">
+      <aside class="practice-brief" id="workspace-task" aria-label="Task brief">
         <h2>Task brief</h2>
         <p><strong>Deliverable</strong><br>{{ .Params.deliverable }}</p>
         {{ with .Params.baseline }}<p><strong>Reference</strong><br>{{ . }}</p>{{ end }}
@@ -43,46 +53,73 @@
           <noscript><p>Enable JavaScript to use the editor, timer, and employer view.</p></noscript>
         </div>
         <form id="submission" class="practice-form" hidden>
-          <div class="practice-canvas-title"><h2>Project workspace</h2><a class="button secondary" href="{{ $starter }}" download>Download starter ZIP</a></div>
-          <div class="project-editor">
-            <div class="project-editor-bar">
-              <label for="project-file">Project files</label>
-              <select id="project-file">
-                {{ range $project.files }}<option value="{{ .path }}">{{ .path }}</option>{{ end }}
-              </select>
+          <div class="workspace-switcher" role="group" aria-label="Workspace panels">
+            <button type="button" class="workspace-task-tab" data-workspace-panel="task" aria-controls="workspace-task" aria-pressed="false">Task</button>
+            <button type="button" data-workspace-panel="editor" aria-controls="workspace-editor" aria-pressed="true">Editor</button>
+            <button type="button" data-workspace-panel="submission" aria-controls="workspace-submission" aria-pressed="false">Submission details</button>
+          </div>
+          <div class="project-editor" id="workspace-editor">
+            <aside class="workspace-files" aria-label="Project files">
+              <h2>Files</h2>
+              <ul>
+                {{ range $project.files }}
+                  <li><button type="button" data-project-file="{{ .path }}" aria-pressed="false">{{ .path }}</button></li>
+                {{ end }}
+              </ul>
+            </aside>
+            <div class="workspace-code">
+              <div class="project-editor-bar">
+                <div class="workspace-file-picker">
+                  <label for="project-file">Project files</label>
+                  <select id="project-file">
+                    {{ range $project.files }}<option value="{{ .path }}">{{ .path }}</option>{{ end }}
+                  </select>
+                </div>
+                <span class="workspace-file-name" id="current-file"></span>
+                <span class="workspace-language" id="current-language"></span>
+              </div>
+              <div id="monaco-editor" class="monaco-host" hidden></div>
+              <textarea id="editor-fallback" class="editor-fallback" aria-label="Project editor" spellcheck="false" autocapitalize="off" rows="18"></textarea>
+              <p id="editor-status" class="editor-status" role="status">Edits save in this browser.</p>
             </div>
-            <div id="monaco-editor" class="monaco-host" hidden></div>
-            <textarea id="editor-fallback" class="editor-fallback" aria-label="Project editor" spellcheck="false" autocapitalize="off" rows="18"></textarea>
-            <p id="editor-status" class="editor-status" role="status">Edits save in this browser.</p>
           </div>
           <template id="project-starter">
             {{ range $project.files }}
               <pre data-path="{{ .path }}" data-language="{{ .language }}">{{ readFile (printf "%s%s" $project.folder .path) }}</pre>
             {{ end }}
           </template>
-          <p id="canvas-note" class="practice-footnote">Submit your file edits, notes, or an attachment. You can open the mock review without doing any work.</p>
-          <label for="work">Solution or working notes <span>(optional)</span></label>
-          <textarea id="work" rows="12" maxlength="16000" aria-describedby="canvas-note" placeholder="Use this space if you want to practice."></textarea>
-          <div class="practice-fields">
-            <div>
-              <label for="artifact">Choose a practice attachment <span>(optional)</span></label>
-              <input id="artifact" type="file" accept=".zip,.patch,.diff,.txt,.md,.js,.py,.json,.csv">
-              <small>Up to 512 KB. Submissions are saved in this browser.</small>
+          <section class="workspace-submission" id="workspace-submission" aria-labelledby="workspace-submission-title">
+            <h2 id="workspace-submission-title">Submission details</h2>
+            <p id="canvas-note">Submit your file edits, notes, or an attachment. You can open the mock review without doing any work.</p>
+            <label for="work">Solution or working notes <span>(optional)</span></label>
+            <textarea id="work" rows="6" maxlength="16000" aria-describedby="canvas-note" placeholder="Use this space if you want to practice."></textarea>
+            <div class="practice-fields">
+              <div>
+                <label for="evidence">Verification and handoff</label>
+                <textarea id="evidence" rows="4" maxlength="4000" placeholder="Describe what changed, what you verified, and any limitations."></textarea>
+              </div>
+              <div>
+                <label for="artifact">Choose a practice attachment <span>(optional)</span></label>
+                <input id="artifact" type="file" accept=".zip,.patch,.diff,.txt,.md,.js,.py,.json,.csv">
+                <small>Up to 512 KB. Submissions are saved in this browser.</small>
+              </div>
             </div>
-            <div>
-              <label for="evidence">Verification and handoff</label>
-              <textarea id="evidence" rows="4" maxlength="4000" placeholder="Describe what changed, what you verified, and any limitations."></textarea>
-            </div>
-          </div>
-          <div class="practice-actions">
-            <button type="submit" class="button primary">Submit</button>
-            <button type="button" class="button secondary" data-open-mock>See mock review</button>
-            <button type="button" class="button secondary practice-restart" data-restart>Restart</button>
-          </div>
+          </section>
         </form>
       </div>
     </div>
-    <p class="practice-footnote">Use any editor or AI tool you prefer. The timer follows this attempt across refreshes. You can submit after it runs out.</p>
+    <div class="workspace-footer">
+      <p id="workspace-changes">0 files changed</p>
+      <div class="practice-actions">
+        <a class="button secondary" href="{{ $starter }}" download aria-label="Download starter ZIP">
+          <span class="workspace-download-label">Download starter ZIP</span>
+          <span class="workspace-download-short">Starter ZIP</span>
+        </a>
+        <button type="button" class="button secondary" data-open-mock>See mock review</button>
+        <button type="button" class="button secondary practice-restart" data-restart>Restart</button>
+      </div>
+    </div>
+    <p class="practice-footnote practice-ready-note">Use any editor or AI tool you prefer. The timer follows this attempt across refreshes. You can submit after it runs out.</p>
   </div>
   <section id="receipt-view" class="employer-view practice-receipt" aria-labelledby="receipt-heading" hidden>
     <p class="review-label review-label--pass">Practice submission</p>
