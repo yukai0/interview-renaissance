@@ -7,7 +7,8 @@
 {{ $project := index site.Data.practice_projects $slug }}
 {{ $starter := printf "downloads/%s" (index $bundles $slug) | relURL }}
 {{ $editorVersion := readFile "editor/workspace.mjs" | sha256 }}
-<main id="main" class="practice wrap" data-scenario="{{ $slug }}" data-duration="{{ $minutes }}" data-editor-module="{{ "editor/workspace.mjs" | relURL }}?v={{ substr $editorVersion 0 12 }}"{{ if site.Params.practiceBackend }} data-review-api="{{ "api/review" | relURL }}"{{ end }}>
+{{ $workbenchVersion := readFile "static/editor/workbench/index.html" | sha256 }}
+<main id="main" class="practice wrap" data-scenario="{{ $slug }}" data-duration="{{ $minutes }}" data-editor-module="{{ "editor/workspace.mjs" | relURL }}?v={{ substr $editorVersion 0 12 }}" data-workbench-url="{{ "editor/workbench/index.html" | relURL }}?v={{ substr $workbenchVersion 0 12 }}"{{ if site.Params.practiceBackend }} data-review-api="{{ "api/review" | relURL }}"{{ end }}>
   <a class="breadcrumb" href="{{ "" | relURL }}#{{ $slug }}">All scenarios</a>
   <div class="practice-heading">
     <p class="eyebrow">{{ .Params.track }} · {{ .Params.duration }}</p>

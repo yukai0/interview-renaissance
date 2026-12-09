@@ -62,6 +62,8 @@ jobs:
           test -s public/editor/workspace.mjs
           test -s public/editor/workspace.css
           test -s public/editor/typescript.worker.mjs
+          test -s public/editor/workbench/index.html
+          compgen -G 'public/editor/workbench/assets/index-*.js' >/dev/null
           for bundle in activity-feed billing-export program-proposal program-recovery; do
             test -s "public/downloads/$bundle.zip"
           done

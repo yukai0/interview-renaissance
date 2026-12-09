@@ -17,6 +17,7 @@ const file = element('artifact');
 const projectFile = element('project-file');
 const fileButtons = [...page.querySelectorAll('[data-project-file]')];
 const panelButtons = [...page.querySelectorAll('[data-workspace-panel]')];
+const editorPanel = element('workspace-editor');
 const editorHost = element('monaco-editor');
 const fallbackEditor = element('editor-fallback');
 const editorStatus = element('editor-status');
@@ -52,8 +53,11 @@ let mockTrigger;
 let attachmentUrl;
 let workspace;
 let editorModule;
+let workbenchFrame;
+let workbenchTried = false;
 let activePanel = 'editor';
 const compactWorkspace = matchMedia('(max-width: 760px)');
+const fitsWorkbench = matchMedia('(min-width: 1000px)');
 
 function selectPanel(panel) {
   activePanel = panel;
@@ -133,7 +137,69 @@ function saveEdit(path, text) {
   save();
 }
 
-async function enhanceEditor() {
+function enhanceEditor() {
+  if (workbenchFrame) return;
+  if (!workbenchTried && fitsWorkbench.matches) {
+    workbenchTried = true;
+    void enhanceWorkbench();
+  } else {
+    void enhanceMonaco();
+  }
+}
+
+async function enhanceWorkbench() {
+  const currentAttempt = attempt;
+  const frame = document.createElement('iframe');
+  workbenchFrame = frame;
+  frame.className = 'workspace-workbench';
+  frame.title = 'Patchwork code workspace';
+  frame.hidden = true;
+  frame.src = page.dataset.workbenchUrl;
+  const current = () => workbenchFrame === frame && attempt === currentAttempt && !attempt.submission;
+  const timeout = AbortSignal.timeout(15000);
+  try {
+    await Promise.race([
+      new Promise((_, reject) => timeout.addEventListener('abort', () => reject(timeout.reason), { once: true })),
+      new Promise((resolve, reject) => {
+        frame.addEventListener('load', async () => {
+          if (!current()) return resolve();
+          try {
+            frame.hidden = false;
+            await frame.contentWindow.startPatchworkWorkbench({
+              scenario,
+              files: [...starterFiles].map(([path, file]) => [path, attempt.files?.[path] ?? file.text]),
+              activePath: projectFile.value,
+              onEdit(path, content) {
+                if (current() && !fallbackEditor.readOnly) saveEdit(path, content);
+              },
+              onSelect(path) {
+                if (current() && starterFiles.has(path)) {
+                  projectFile.value = path;
+                  attempt.activeFile = path;
+                  save();
+                }
+              }
+            });
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        }, { once: true });
+        editorPanel.append(frame);
+      })
+    ]);
+  } catch (error) {
+    if (current()) {
+      console.warn('VS Code workbench could not load.', error);
+      workbenchFrame = undefined;
+      showFile();
+      if (activePanel === 'editor' && !element('candidate-view').hidden) void enhanceMonaco();
+    }
+    frame.remove();
+  }
+}
+
+async function enhanceMonaco() {
   const startedAt = attempt.startedAt;
   try {
     editorModule ??= import(page.dataset.editorModule);
@@ -319,6 +385,7 @@ form.addEventListener('submit', async (event) => {
   setBusy(true);
   work.readOnly = evidence.readOnly = file.disabled = projectFile.disabled = fallbackEditor.readOnly = true;
   workspace?.setReadOnly(true);
+  if (workbenchFrame) workbenchFrame.inert = true;
   status.textContent = '';
   try {
     const savedAttachment = await readAttachment(attachment);
@@ -328,6 +395,8 @@ form.addEventListener('submit', async (event) => {
     };
     if (save(nextAttempt)) {
       attempt = nextAttempt;
+      workbenchFrame?.remove();
+      workbenchFrame = undefined;
       showReceipt();
       element('receipt-heading').focus();
     }
@@ -337,6 +406,7 @@ form.addEventListener('submit', async (event) => {
     setBusy(false);
     work.readOnly = evidence.readOnly = file.disabled = projectFile.disabled = fallbackEditor.readOnly = false;
     workspace?.setReadOnly(false);
+    if (workbenchFrame) workbenchFrame.inert = false;
   }
 });
 
@@ -356,6 +426,9 @@ for (const button of restartButtons) {
     file.value = '';
     activePanel = 'editor';
     page.querySelector('.practice-task').open = false;
+    workbenchFrame?.remove();
+    workbenchFrame = undefined;
+    workbenchTried = false;
     workspace?.dispose();
     workspace = undefined;
     editorHost.hidden = true;

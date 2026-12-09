@@ -22,9 +22,15 @@ export function createWorkspace(host, onChange) {
   const viewStates = new Map();
   let activePath;
   let applyingChange = false;
+  editor.defineTheme('patchwork-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [],
+    colors: { 'editor.background': '#18202d' }
+  });
   const instance = editor.create(host, {
     model: null,
-    theme: 'vs',
+    theme: 'patchwork-dark',
     automaticLayout: true,
     ariaLabel: 'Project editor',
     fontSize: 16,

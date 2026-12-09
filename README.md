@@ -1,6 +1,6 @@
 # Patchwork
 
-Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates the homepage and four practice workspaces. **Begin** starts the timer and opens each scenario’s files in Monaco Editor, the editor behind VS Code. You can switch files, edit, and submit from the browser. **Download starter ZIP** is optional. To run the provided tests and benchmark, use a local environment.
+Patchwork demonstrates practical engineering and technical program management assessments. Hugo generates the homepage and four practice workspaces. **Begin** starts the timer and opens each scenario’s files in an embedded VS Code workbench. Narrow screens use the compact Monaco editor. You can switch files, edit, and submit from the browser. **Download starter ZIP** is optional. To run the provided tests and benchmark, use a local environment.
 
 ## Preview locally
 
